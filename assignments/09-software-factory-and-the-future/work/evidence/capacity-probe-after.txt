@@ -1,0 +1,21 @@
+Same probe re-run after Bolt iteration 2 ("Refactor RSVP capacity check and writes",
+version 2), 2026-11-29, public anon key only.
+
+Setup: event "BUGTEST2 capacity 1", capacity = 1
+
+step                                   result
+A  submit_rsvp yes                     200 true
+B  submit_rsvp yes                     400 "Event is full"
+C  submit_rsvp no                      200 true
+C  submit_rsvp yes (switch no->yes)    400 "Event is full"          <- fixed
+D  POST /rest/v1/rsvps status=yes      401 permission denied for table rsvps   <- fixed
+   PATCH /rest/v1/rsvps C -> yes       401 permission denied for table rsvps   <- fixed
+   submit_rsvp blank name              400 "Please enter your name"
+   submit_rsvp email "not-an-email"    400 "Please enter a valid email address"
+yes RSVPs vs capacity 1                1
+
+Race test: event capacity 3, 10 concurrent submit_rsvp("yes") calls (Promise.all)
+accepted                               3
+stored "yes" rows                      3
+
+Test events deleted afterwards.
