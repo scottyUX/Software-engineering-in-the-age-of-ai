@@ -124,18 +124,33 @@ _INGREDIENT = re.compile(
     r"(?!(?:st|nd|rd|th)\b)(\s*(?:[^\W\d_].*)?)",
     re.IGNORECASE | re.DOTALL,
 )
-# Any word for an amount, wherever it appears: "1 cup and a half", "2 eggs two yolks".
-_AMOUNT_WORD = re.compile(
-    r"\b(?:an?|another|several|half|third|fourth|quarter|eighth|one|two|three|four|five|six|seven"
-    r"|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen"
-    r"|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|plus|minus)\b|\+",
+_NUMERAL = rf"(?:\d|{_VULGAR_FRACTION})"
+_NUMBER = r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b(?!-)"  # not "five-spice"
+_UNIT = (
+    r"\b(?:[kmcd]?[gl]|(?:kilo|milli|centi|deci)?(?:gram(?:me)?|lit(?:er|re))|kilo|lb|pound|oz|ounce"
+    r"|cup|tbsp?|tablespoon|tsp|teaspoon|pint|quart|gallon|pinch|dash|handful)(?:e?s)?\b"
+)
+# Percentages, and open-ended extras ("plus more for greasing"), don't state a second amount.
+_NOT_AN_AMOUNT = re.compile(
+    r"\d[\d.–-]{0,20} ?%|\bor\s+more\b|(?:\bplus|\+)\s+(?:a\s+little\s+)?(?:more|extra|additional)\b"
+    r"(?=\s+(?:for|to|as|if)\b|\s*(?:,|$))",
     re.IGNORECASE,
 )
-# Phrases containing those words that don't state an amount.
-_NOT_AN_AMOUNT = re.compile(
-    r"\bhalf[\s-]+(?:and|&)[\s-]+half\b(?!\s+an?\b)|\bfive[\s-]spice\b|\bhalf-fat\b|\bgrade\s+a\b"
-    r"|\bplus\s+(?:a\s+little\s+)?(?:more|extra|additional)\b",
-    re.IGNORECASE,
+# Where a second amount can be stated in the text after the quantity. Text after a comma is
+# otherwise description ("cut into 2 cm pieces").
+_SECOND_AMOUNT = re.compile(
+    rf"""
+    \A[^,]*{_NUMERAL}                                       # 4 oz
+    | \A\s*\w+\s+{_NUMBER}                                  # eggs two yolks
+    | (?:\A\s*|{_UNIT}\W*)(?:\b(?:and|or|to)\b|&)           # cup and pinch salt
+    | \b(?:plus|minus)\b | \+ | (?<!-)\bless\b(?!-)         # cup milk less tablespoon
+    | (?:,|\(|&|\band\b|\bor\b)\s*(?:(?:about|around|roughly|approximately)\s+)?{_NUMERAL}
+    | (?<!half[\s-])(?:\(|&|\band\b|\bor\b)[\s-]*           # eggs and a yolk; not "half and half"
+      (?:(?:about|around|roughly|approximately)\s+)?
+      (?:\b(?:an?|another|half|couple|few)\b|{_NUMBER}|{_UNIT})
+    | {_UNIT}\W+\w+\b.*{_UNIT}                              # kg hundred grams; not "oz pound cake"
+    """,
+    re.IGNORECASE | re.DOTALL | re.VERBOSE,
 )
 
 
@@ -160,18 +175,13 @@ def _format_quantity(value: Fraction) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def _has_amount(text: str) -> bool:
-    text = _NOT_AN_AMOUNT.sub("", text)
-    return any(char.isnumeric() for char in text) or _AMOUNT_WORD.search(text) is not None
-
-
 def _scale_ingredient(ingredient: str, factor: Fraction) -> str:
     """Scale the leading quantity; text that may hold a second amount is left unchanged."""
     match = _INGREDIENT.fullmatch(ingredient)
     if match is None:
         return ingredient
     indent, low_text, separator, high_text, rest = match.groups()
-    if _has_amount(rest):  # don't scale only half of "2 lb 4 oz beef" or "1 cup and a half milk"
+    if _SECOND_AMOUNT.search(_NOT_AN_AMOUNT.sub(" ", rest)):  # don't scale only half of "2 lb 4 oz beef" or "1 cup and a half milk"
         return ingredient
     low = _parse_quantity(low_text)
     if high_text is None:

@@ -186,7 +186,20 @@ def test_scaled_does_not_modify_stored_recipe():
         ("2 or more eggs", "2", "4 or more eggs"),
         ("2 dozen eggs", "2", "4 dozen eggs"),
         ("1 pork tenderloin", "2", "2 pork tenderloin"),
-        # Food names that contain a unit.
+        ("2 twelve-oz cans beans", "2", "4 twelve-oz cans beans"),
+        ("2 carrots and parsnips", "2", "4 carrots and parsnips"),
+        # Percentages and descriptions hold numbers that aren't a second amount.
+        ("2 cups 2% milk", "2", "4 cups 2% milk"),
+        ("100 g 70% dark chocolate", "2", "200 g 70% dark chocolate"),
+        ("100 g 70-85% dark chocolate", "2", "200 g 70-85% dark chocolate"),
+        ("2 cups milk, 2%", "2", "4 cups milk, 2%"),
+        ("1 onion, cut in half", "2", "2 onion, cut in half"),
+        ("1 onion, cut into 2 cm pieces", "2", "2 onion, cut into 2 cm pieces"),
+        ("200 g flour, sifted in a bowl", "2", "400 g flour, sifted in a bowl"),
+        ("3 eggs, one at a time", "2", "6 eggs, one at a time"),
+        ("2 tbsp oil for a pan", "2", "4 tbsp oil for a pan"),
+        ("2 cups less-sodium broth", "2", "4 cups less-sodium broth"),
+        # A unit word inside the food name, right after the real unit.
         ("10 oz pound cake", "2", "20 oz pound cake"),
         ("1 cup pound cake crumbs", "2", "2 cup pound cake crumbs"),
         ("2 fl oz rum", "2", "4 fl oz rum"),
@@ -194,6 +207,7 @@ def test_scaled_does_not_modify_stored_recipe():
         ("2 cups nonplussed greens", "2", "4 cups nonplussed greens"),
         ("2 tbsp oil plus a little more to fry", "2", "4 tbsp oil plus a little more to fry"),
         ("2 tbsp oil plus additional to fry", "2", "4 tbsp oil plus additional to fry"),
+        ("2 tbsp butter, plus extra", "2", "4 tbsp butter, plus extra"),
     ],
 )
 def test_scaled_quantities(ingredient, factor, expected):
@@ -219,7 +233,19 @@ def test_scaled_quantities(ingredient, factor, expected):
         "2 and a half cups milk", "2 and half cups milk", "2 cups ½ tbsp milk",
         "1 cup minus a tbsp milk", "1 cup (240 ml) milk", "2 400 g cans tomatoes",
         "1 14-oz can tomatoes", "2 x 400 g cans",
-        # Second amount in words, after a unit.
+        "2 lb, 4 oz beef", "200 g flour, about 1 cup", "2 lb, four oz beef",
+        "1 cup 2% milk plus 2 tbsp cream", "1 cup 2% milk and 3 tbsp cream",
+        # Second unit after the first, whatever words come between.
+        "1 kg hundred grams flour", "1 lb couple oz beef", "1 lb couple of oz beef",
+        "1 kg two hundred grams flour", "1 tsp salt and pinch pepper",
+        # Joiner without an article or number.
+        "1 cup less tablespoon milk", "1 cup and pinch salt", "1 cup and fifth milk",
+        "1 cup milk less tablespoon", "2 eggs and couple yolks", "2 large eggs and one yolk",
+        "2 large eggs and pinch salt",
+        # "Plus extra" followed by a real second amount.
+        "1 cup plus additional tbsp milk", "2 eggs plus extra yolk", "2 eggs, plus extra yolk",
+        "1 cup plus a little more than a tbsp milk",
+        # Second amount in words, after the first unit.
         "1 lb twelve oz beef", "2 pounds eleven ounces beef", "1 cup less a tbsp milk",
         "1 pound half an ounce beef", "1 tsp and a pinch salt", "1 tablespoon one teaspoon oil",
         "1 kg fifty grams flour", "1 l fifty ml milk", "1 litre one deciliter milk",
@@ -241,7 +267,7 @@ def test_scaled_quantities(ingredient, factor, expected):
         # Other amounts in words.
         "1 stick two tbsp butter", "2 eggs two yolks", "1 lb sixteen grams beef",
         "1 lb twenty-one grams beef", "2 cups half and half a cup sugar",
-        "2 twelve-oz cans beans", "1 cup (about a handful) spinach",
+        "1 cup (about a handful) spinach",
         # Forms that aren't supported.
         "1-½ cups milk", "½½ cup milk", "½-inch piece ginger", "½% milk", "1½ ½ cups milk",
         "1-1/2 cups milk", "1 and 1/2 cups milk", "200g-300g flour", "200 g - 300 g flour",
