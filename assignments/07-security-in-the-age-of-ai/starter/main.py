@@ -18,30 +18,36 @@ Run:
 Test (non-LLM paths only):
     pytest
 """
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-import requests  # intentionally an outdated pin; see requirements.txt
+import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 DB_PATH = Path(__file__).parent / "bookstore.db"
 
-# VULN: hardcoded secret committed to source control
-API_KEY = "sk-live-8f3c1d9e2b7a4f60bookstore-demo-key"
-SECRET_TOKEN = "supersecret-admin-token"
+# Secrets come from the environment (see .env.example); never commit real values.
+API_KEY = os.environ.get("BOOKSTORE_API_KEY", "")
+SECRET_TOKEN = os.environ.get("BOOKSTORE_SECRET_TOKEN", "")
 
 app = FastAPI(title="Vulnerable Bookstore")
 
-# VULN: wide-open CORS with credentials allowed
+# Only listed origins may make credentialed cross-origin requests.
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("BOOKSTORE_ALLOWED_ORIGINS", "http://localhost:8000").split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
@@ -96,10 +102,10 @@ class SummarizeIn(BaseModel):
 
 @app.get("/books")
 def search_books(q: str = ""):
-    # VULN: SQL injection — user input concatenated straight into the query
-    query = f"SELECT id, title, author FROM books WHERE title LIKE '%{q}%'"
     with closing(get_db()) as conn:
-        rows = conn.execute(query).fetchall()
+        rows = conn.execute(
+            "SELECT id, title, author FROM books WHERE title LIKE ?", (f"%{q}%",)
+        ).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -116,7 +122,7 @@ def get_book(book_id: int):
 
 @app.post("/reviews")
 def add_review(review: ReviewIn):
-    # VULN: text stored with no sanitization; frontend renders it with innerHTML
+    # Stored as plain text; the frontend renders it with textContent, never as HTML.
     with closing(get_db()) as conn:
         conn.execute(
             "INSERT INTO reviews (book_id, text) VALUES (?, ?)",
