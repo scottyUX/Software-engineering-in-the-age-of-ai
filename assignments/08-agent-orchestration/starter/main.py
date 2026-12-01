@@ -13,7 +13,6 @@ Test:
 import json
 import re
 import sqlite3
-import unicodedata
 from contextlib import closing
 from decimal import Decimal
 from fractions import Fraction
@@ -110,43 +109,20 @@ def get_recipe(recipe_id: int):
     return _row_to_recipe(row)
 
 
-# A quantity is "200", "1.5", "1/2", "1 1/2" (or "1-1/2", "1 and 1/2"), "½" or "1½". Digit
-# counts are bounded so that absurd input can't hit int()'s size limit. A bare fraction has a
-# one-digit numerator, which leaves ratios such as "80/20 ground beef" alone.
-_INT = r"[0-9]{1,9}"
-_VULGAR = "[¼½¾⅐-⅞]"
-_AND = r"(?:\s+and\s+|\s*&\s*)"
-_QUANTITY = (
-    rf"(?:{_INT}(?:[ -]+|{_AND}){_INT}/[1-9][0-9]{{0,8}}|[0-9]/[1-9][0-9]{{0,8}}"
-    rf"|(?:{_INT}(?:[\s-]*|{_AND}))?{_VULGAR}|{_INT}\.[0-9]{{1,9}}|\.[0-9]{{1,9}}|{_INT})"
+# "1 1/2", "1/2", "1.5" or "200". Digit counts are bounded so int() can't hit its size limit, and
+# fractions have a one-digit numerator so that ratios ("80/20 ground beef") aren't read as one.
+_QUANTITY = r"(?:(?:[0-9]{1,9} )?[0-9]/[1-9][0-9]?|[0-9]{0,9}\.[0-9]{1,9}|[0-9]{1,9})"
+# <indent><quantity>[<separator><quantity>]<rest>, where rest starts with a word. That rules out
+# "2% milk" and "1-inch piece"; "00 flour" and "2nd cut" aren't amounts either.
+_INGREDIENT = re.compile(
+    rf"(\s*)(?!0[0-9])({_QUANTITY})(?:(\s*[-–]\s*|\s+(?:to|or)\s+)({_QUANTITY}))?"
+    r"(?!(?:st|nd|rd|th)\b)(\s*(?:[^\W\d_].*)?)",
+    re.IGNORECASE | re.DOTALL,
 )
-_LETTER = "[^\\W\\d_¼½¾⅐-⅞]"
-_DASH = "[-‐-―−~]"
-_RANGE = rf"\s*(?:{_DASH}|(?<!{_LETTER})(?:to|or))\s*"
-# What makes a second amount follow the first. A hyphen between a letter and a digit doesn't
-# count, because it is part of a name ("2 omega-3 eggs").
-_JOINER = (
-    rf"(?:(?<!{_LETTER})-\s*|-\s+|[‐-―−~/⁄+=&]\s*|(?<!{_LETTER})(?:to|or|and|plus)\s*)"
-    rf"(?:\.?[0-9]|{_VULGAR})"
-)
-# A leading quantity or range: "2-3 eggs", or "200 g - 300 g flour" with the same unit on both
-# ends. The lookahead rejects text we can't read in full or that isn't an amount, so those
-# ingredients are left as they are.
-_LEADING_QUANTITY = re.compile(
-    rf"""(\s*)(?!0[0-9])({_QUANTITY})
-    (?:
-        ({_RANGE})({_QUANTITY})
-        | (\s*({_LETTER}+?)(?:e?s)?\.?{_RANGE})({_QUANTITY})(?=\s*\6(?:e?s)?(?!{_LETTER}))
-    )?
-    (?!
-        [0-9] | [.,…]+[0-9]                # 1,000 or 1.2.3
-        | \s*% | \s*{_VULGAR} | \s+[0-9]+\s*[/⁄]
-        | {_DASH}{_LETTER}                 # 7-grain, 1-inch
-        | (?:st|nd|rd|th)\b
-        | {_LETTER}+\.?{_DASH}\s*[.0-9]    # 200g-300ml
-        | [^\d,;(]*(?:,\s*)?{_JOINER}      # 1 cup + 2 tbsp, 2 large or 3 small eggs
-    )""",
-    re.IGNORECASE | re.VERBOSE,
+# A second amount in words, as in "1 cup plus two tbsp" or "2 and a half cups".
+_AMOUNT_IN_WORDS = re.compile(
+    r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b|(?:and|plus|minus|[&+])\s+(?:an?|half)\b",
+    re.IGNORECASE,
 )
 
 
@@ -157,12 +133,7 @@ def _reject_underscores(value):
 
 
 def _parse_quantity(text: str) -> Fraction:
-    total = Fraction(0)
-    for part in re.findall(rf"{_VULGAR}|[0-9./]+", text):
-        if re.fullmatch(_VULGAR, part):
-            part = unicodedata.normalize("NFKC", part).replace("⁄", "/")
-        total += Fraction(part)
-    return total
+    return sum(map(Fraction, text.split()), Fraction(0))
 
 
 def _format_quantity(value: Fraction) -> str:
@@ -174,19 +145,22 @@ def _format_quantity(value: Fraction) -> str:
 
 
 def _scale_ingredient(ingredient: str, factor: Fraction) -> str:
-    match = _LEADING_QUANTITY.match(ingredient)
+    """Scale the leading quantity, or return the text unchanged if it isn't the only amount."""
+    match = _INGREDIENT.fullmatch(ingredient)
     if match is None:
         return ingredient
-    indent, low, separator, high, unit_separator, _, unit_high = match.groups()
-    separator, high = separator or unit_separator, high or unit_high
+    indent, low, separator, high, rest = match.groups()
+    # Never scale half of "2 lb 4 oz beef" or "1 cup plus two tbsp milk".
+    if any(char.isnumeric() for char in rest) or _AMOUNT_IN_WORDS.search(rest):
+        return ingredient
     low = _parse_quantity(low)
     scaled = indent + _format_quantity(low * factor)
     if high:
         high = _parse_quantity(high)
-        if high < low:  # not a range; "1–1/2 cups" may mean one and a half
+        if high < low:  # not a range; "1-1/2 cups" may mean one and a half
             return ingredient
         scaled += separator + _format_quantity(high * factor)
-    return scaled + ingredient[match.end():]
+    return scaled + rest
 
 
 @app.get("/recipes/{recipe_id}/scaled")
