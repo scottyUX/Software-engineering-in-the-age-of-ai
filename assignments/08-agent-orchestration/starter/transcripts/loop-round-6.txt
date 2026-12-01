@@ -1,0 +1,398 @@
+===== ROUND 6: GENERATOR =====
+MODEL claude-opus-5-5  MODE acceptEdits
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+  -> 144	        raise ValueError("factor must be a decimal number") | 207	            raise ValueError | 209	    except ValueError:
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Grep: .*
+
+TOOL Bash: git diff 59211d7eeff284df83e2bac9d32b3d3d0cd35bcc --stat
+
+AGENT: I'm replacing both word lists with a positional check: what directly follows the quantity or unit, a joiner, or a comma.
+
+TOOL Bash: python -m pytest -q 2>&1 | tail -3
+  -> 207 passed, 1 warning in 1.34s
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Bash: python -m pytest -q 2>&1 | tail -30
+  -> 240 passed, 1 warning in 1.69s
+
+AGENT: Tests pass. One hardening fix: the percentage pattern backtracks quadratically on very long digit runs, so I'm bounding it.
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Bash: python -m pytest -q 2>&1 | tail -3; git diff 59211d7eeff284df83e2bac9d32b3d3d0cd35bcc --stat
+  -> 240 passed, 1 warning in 2.94s
+
+AGENT: I replaced the amount-word scan and its exception list with a check based on where a second amount can appear. That fixes blocking items 1, 2, 3 and 5. **Item 4 is only partly met:** the diff did not get smaller.
+
+**Test result:** `python -m pytest -q` gives 240 passed, 1 warning (a Starlette deprecation from the installed packages).
+
+## Blocking items
+1. **Half-scaled compounds:** fixed. A line is left unchanged in any of these cases:
+   - A joiner directly follows the quantity or unit (`1 cup and pinch salt`, `1 cup and fifth milk`).
+   - It contains plus, minus, less or `+`, unless it's an open-ended extra such as "plus more for greasing".
+   - A second unit follows the first with a word between them (`1 kg hundred grams flour`, `1 lb couple oz beef`).
+
+   All five of your examples are now tests.
+2. **"Plus extra" exceptions:** fixed. "Plus more/extra/additional" is ignored only before for, to, as, if, a comma or the end of the line. Both your examples now stay unchanged, with or without an article.
+3. **Single quantities not scaled:** fixed. Percentages are ignored, and numbers in text after a comma are treated as description. They still count if they restate or add an amount, as in `2 lb, 4 oz beef` and `200 g flour, about 1 cup`. All five of your examples scale as you expected and are tests.
+4. **Clarity:** partly addressed.
+   - The special cases for `half-fat`, `grade a` and `five-spice`, and the old word lists, are gone. Comments with examples explain each rule.
+   - `main.py` still adds over 100 lines, more than last round. Catching `1 kg hundred grams` needs a unit list, and there is still a short number list, a guard for "half and half" and an "or more" exception.
+5. **Tests:** fixed. I added tests for later non-quantity numbers and words, joiners without an article, and "plus extra" or "plus additional" followed by a real amount. The unit comments now match the code.
+
+## Changed expectation
+`2 twelve-oz cans beans` moved from "unchanged" to scaled (`4 twelve-oz cans beans`), because "twelve-oz" describes the can. That test came from an earlier generator round, and I didn't touch the starter tests.
+
+## Known limits
+- **Skipped when unclear:** some single-quantity lines still aren't scaled, such as `1 cup peanut butter cups` and `1 cup milk or a substitute`.
+- **Can still half-scale:** free text can always get past the rules if it has no recognised unit, joiner or number. For example, `2 eggs dozen yolks` would scale only the 2.
+- **Non-blocking items:** I left your three notes as they are.
+
+RESULT success turns=16 duration_s=171
+
+===== ROUND 6: CRITIC =====
+MODEL claude-opus-5-5  MODE default
+
+TOOL Bash: git diff 59211d7eeff284df83e2bac9d32b3d3d0cd35bcc; git status --short; python -m pytest -q 2>&1 | tail -15
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/docs/TASKS.md
+  -> +        raise ValueError("factor must be a decimal number") | 240 passed, 1 warning in 2.21s
+  -> 159	        raise ValueError("factor must be a decimal number") | 217	            raise ValueError | 219	    except ValueError:
+
+AGENT: Tests pass, so next I'm probing specific inputs.
+
+TOOL Bash: cat <<'E' | python -B -
+import time
+from fractions import Fraction as F
+from main import _scale_ingredient as s
+L="""1 cup milk with 2 tbsp removed
+2 eggs yolks two
+1 cup milk, plus tbsp
+1 lb, few oz beef
+1 lb, a few oz beef
+2 lb, about four oz beef
+1 cup, two tbsp milk
+1 cup, plus two tbsp
+2 cups flour, divided into 2 parts
+1 cup packed brown sugar, or 200 g
+2 large eggs two yolks
+2 large eggs, one yolk
+3 eggs (one separated)
+2 eggs, a yolk
+1 cup butter (two sticks)
+1 cup butter (2 sticks)
+1 can (14 oz) tomatoes
+1 can tomatoes, 400 g
+1 can tomatoes, 400g can
+1 can tomatoes [400 g]
+1 can tomatoes – 400 g
+1 can tomatoes; 400 g
+1 cup milk / two tbsp cream
+1 cup milk with a tbsp vinegar
+1 cup milk mixed with tbsp vinegar
+1 dozen plus one eggs
+2 dozen and two eggs
+2 hundred grams flour
+1 bunch parsley and handful dill
+1 clove garlic and bunch parsley
+1 clove garlic and slice ginger
+2 sticks and tablespoon butter
+1 stick two tbsp butter
+1 stick tablespoon butter
+1 stick and tablespoon butter
+1 stick butter and third cup oil
+1 cup milk and quarter cup cream
+1 cup milk and third cup cream
+1 cup scant half cup milk
+1 cup milk, half cup cream
+1 cup milk, less a tbsp
+1 stone six pounds beef
+1 st 4 lb beef
+2 bags one kilo flour
+1 pint, half cup milk
+2 cups sugar, two tbsp salt
+1 foot six inches sausage
+1 and three quarter cups milk
+1 cup milk minus a splash
+1 cup milk without a tbsp
+1 cup milk along with a tbsp cream
+1 cup milk as well as two tbsp cream
+1 knob butter and splash oil
+1 cup milk and splash cream
+2 cups milk & splash cream
+1 lb ground beef, 80% lean
+1 large egg
+2 cups all purpose flour or bread flour
+2 tbsp olive oil or butter
+2 cups chicken or vegetable stock
+1 cup or so milk
+2 tbsp or so oil
+2 T butter
+1 tsp salt or to taste
+1 tsp salt, or to taste
+2 cloves of garlic (minced)
+2 cups milk (any kind)
+2 onions (a mix of red and white)
+2 tbsp oil, plus more
+2 tbsp oil, plus 1 tsp for the pan
+200 g flour, plus more for dusting
+200 g flour plus extra for dusting
+200 g flour plus some for dusting
+200 g flour, plus a bit more for dusting
+1 cup flour and more for dusting
+1 cup 7-Up
+2 cups 00 flour
+500 g 00 flour
+200 g 85/15 beef
+1 tbsp vitamin B12
+2 tbsp butter (or oil)
+2 pounds pound cake and oz
+1 cup quart-sized berries, g
+4 oz oz
+2 cups cup noodles
+3 cup cakes
+2 quart jars cup measure
+1 tbsp peanut butter cups
+2 cups chopped peanut butter cups
+200 g Reese peanut butter cups
+2 tbsp of sugar per cup of tea
+2 cups flour for a pound cake
+1 tsp vanilla for the pound cake
+400 g tin
+2 lbs. beef
+2 fl. oz. rum
+2 c. milk
+1 l. milk
+2 (400 g) cans
+2 (14-oz) cans
+12 to 14 large shrimp
+10/12 shrimp
+11/2 cups milk
+1  1/2 cups milk
+1	1/2 cups milk
+1 1/2  cups milk
+1/2cup milk
+1 1/2cups milk
+0.5 g salt
+00.5 g x
+1. Flour
+3/4 cup
+15/16 cup x
+10/3 cups x
+1—2 eggs
+2 −3 eggs
+-2 eggs
+1 ¼-inch piece
+2 to 3 to 4 eggs
+1½ - 2 cups
+2 -inch piece
+350 degree water
+350 F water
+1 % milk
+1st cut
+3 in. piece ginger
+9 inch pie crust
+9 inch pie crust, store bought
+1 2 inch piece ginger
+7 Up
+1 to 2 cups
+about 2 cups milk
+~200 g flour
+٢ eggs
+½ - 1 cup
+3 to 2 eggs
+1-1 eggs
+1–2-inch piece
+1x egg
+2½-3½ cups
+1⁄2 cup""".split("\n")
+for x in L:
+    r=s(x,F(2)); print("UNCH " if r==x else "SCALE", repr(x), "" if r==x else "-> "+repr(r))
+for n in (2000,20000):
+  for p in ("2 "+"cup a "*n,"2 "+" "*n+"!", "2 a"+"1"*n, "2 "+"or "*n, "2 a"+"plus "*n+"cup","2 a, "+"cup\t"*n):
+    t=time.time(); s(p,F(2)); print(n,repr(p[:10]),round(time.time()-t,2))
+E
+python -B - <<'E'
+from main import app
+from fastapi.testclient import TestClient
+c=TestClient(app,raise_server_exceptions=False)
+i=c.post("/recipes",json={"title":"t","ingredients":["2 eggs","1/3 cup oil","999999999 g x"]}).json()["id"]
+for f in ["1e-3","1e3"," 2 ","2,5","+2","٢","1/2","1e2","-0","-inf","sNaN","1e-6","1000.0000000000000000001","0.000001","９","1"*5000,"1e-1000000","2\x00"]:
+    r=c.get(f"/recipes/{i}/scaled",params={"factor":f}); print(repr(f[:20]),r.status_code,r.text[:130])
+for rid in [0,-2**63,2**63,2**63-1,"abc","1.0"]: print(rid,c.get(f"/recipes/{rid}/scaled?factor=2").status_code)
+E
+awk 'length>100{print FILENAME":"FNR": "length}' main.py test_main.py; git status --short
+  -> Contains brace with quote character (expansion obfuscation)
+
+AGENT: The shell safety check rejected that command because of its brace and quote syntax. I'll rerun the probes without it, using a temporary database.
+
+TOOL Bash: python -B - <<'E'
+from fractions import Fraction as F
+from main import _scale_ingredient as s
+L="""1 cup milk with 2 tbsp removed
+1 lb, few oz beef
+1 lb, a few oz beef
+2 lb, about four oz beef
+1 cup, two tbsp milk
+2 large eggs two yolks
+2 large eggs, one yolk
+2 eggs, a yolk
+3 eggs (one separated)
+1 can (14 oz) tomatoes
+1 can tomatoes, 400 g
+1 can tomatoes; 400 g
+1 cup milk with a tbsp vinegar
+2 dozen and two eggs
+2 hundred grams flour
+1 bunch parsley and handful dill
+1 clove garlic and slice ginger
+1 stick tablespoon butter
+1 stick and tablespoon butter
+1 cup milk and third cup cream
+1 cup scant half cup milk
+1 cup milk, half cup cream
+1 cup milk, less a tbsp
+1 pint, half cup milk
+1 stone six pounds beef
+1 foot six inches sausage
+1 and three quarter cups milk
+1 cup milk without a tbsp
+1 cup milk as well as two tbsp cream
+1 cup milk and splash cream
+1 lb ground beef, 80% lean
+1 large egg
+2 tbsp olive oil or butter
+2 cups chicken or vegetable stock
+1 cup or so milk
+1 tsp salt or to taste
+2 cloves of garlic (minced)
+2 onions (a mix of red and white)
+2 tbsp oil, plus more
+200 g flour plus some for dusting
+200 g flour, plus a bit more for dusting
+2 cups 00 flour
+200 g 85/15 beef
+2 cups cup noodles
+2 cups chopped peanut butter cups
+2 cups flour for a pound cake
+2 tbsp peanut butter or pound cake
+2 lbs. beef
+2 fl. oz. rum
+2 c. milk
+12 to 14 large shrimp
+11/2 cups milk
+1  1/2 cups milk
+1 1/2cups milk
+15/16 cup x
+10/3 cups x
+1—2 eggs
+3 in. piece ginger
+9 inch pie crust
+350 F water
+1x egg
+1. Flour
+3 to 2 eggs""".split("\n")
+for x in L:
+    r=s(x,F(2)); print("UNCH " if r==x else "SCALE", repr(x), "" if r==x else "-> "+repr(r))
+E
+  -> This command requires approval
+
+TOOL Bash: python -B - <<'E'
+import main, tempfile, pathlib, time
+from fractions import Fraction as F
+main.DB_PATH = pathlib.Path(tempfile.mkdtemp()) / "t.db"
+main.init_db()
+from fastapi.testclient import TestClient
+c=TestClient(main.app,raise_server_exceptions=False)
+i=c.post("/recipes",json=dict(title="t",ingredients=["2 eggs","1/3 cup oil"])).json()["id"]
+for f in ["1e-3","1e3"," 2 ","2,5","+2","٢","1/2","-0","-inf","sNaN","1e-6","1000.0000000000000000001","1"*5000,"1e-1000000"]:
+    r=c.get("/recipes/%d/scaled"%i,params=dict(factor=f)); print(repr(f[:26]),r.status_code,r.text[:110])
+for rid in [0,-2**63,2**63,2**63-1,"abc"]: print(rid,c.get("/recipes/%s/scaled?factor=2"%rid).status_code)
+for n in (1000,4000):
+  for p in ("2 "+"cup a "*n,"2 a"+" "*n+"!","2 "+"or "*n,"2 a, "+"cup\t"*n):
+    t=time.time(); main._scale_ingredient(p,F(2)); print(n,repr(p[:10]),round(time.time()-t,2))
+for fn in ("main.py","test_main.py"):
+  for k,l in enumerate(open(fn),1):
+    if len(l)>101: print(fn,k,len(l))
+E
+git status --short
+  -> This Bash command contains multiple operations. The following part requires approval: python -B -
+
+AGENT: I ran the diff and the test suite: 240 tests pass and no tracked files changed beyond the generator's. My probe scripts needed approval and didn't run, so **every output below comes from tracing the regexes by hand**. Unless noted, the factor is 2.
+
+## BLOCKING
+
+**1. Compound amounts are still half-scaled (correctness).** `_NUMBER` stops at ten, `_UNIT` is a closed list, and alternative 2 allows only one word before the number. Amounts outside those lists get through:
+
+| Input | Output | Why it isn't caught |
+|---|---|---|
+| `2 hundred fifty grams flour` | `4 hundred fifty grams flour` | 250 g becomes 450 g instead of 500 g. `fifty` isn't in `_NUMBER`, and there is only one `_UNIT`. |
+| `1 hundred and fifty grams flour` | `2 hundred and fifty grams flour` | 150 g becomes 250 g instead of 300 g. `and` is followed by a word in neither list. |
+| `1 stone eleven pounds beef` | `2 stone eleven pounds beef` | `stone` isn't a `_UNIT` and `eleven` isn't a `_NUMBER`. With `six` it is left alone. |
+| `1 dozen and eleven eggs` | `2 dozen and eleven eggs` | `and two` is caught, but `and eleven` is not. |
+| `2 large eggs two yolks` | `4 large eggs two yolks` | Alternative 2 allows one word. The test covers only `2 eggs two yolks`. |
+| `2 large eggs, one yolk` | `4 large eggs, one yolk` | After a comma, only digits or a second `_UNIT` are detected. |
+| `1 cup milk and splash cream` | `2 cup milk and splash cream` | `pinch` is listed, `splash` is not. |
+
+The test section headed "Compound amounts must never be half-scaled" claims a guarantee the code does not provide.
+
+**2. Ordinary single-quantity ingredients are silently not scaled (correctness).** These return 200 with the original amount. Several have the exact `200 g flour` shape from the task:
+
+| Input | Output | Cause |
+|---|---|---|
+| `500 g 00 flour` | unchanged | Alternative 1 treats any digit before a comma as a second amount. |
+| `250 g type 55 flour` | unchanged | Same cause. |
+| `1 lb 80/20 ground beef` | unchanged | Same cause. |
+| `1 lb ground beef, 80/20` | unchanged | Alternative 5: comma followed by a digit. |
+| `200 g peanut butter cups` | unchanged | Alternative 7 reads `g … cups` as two units. |
+| `200 g flour plus some for dusting` | unchanged | A bare `plus` blocks scaling, although `plus more for dusting` scales. |
+| `200 g flour, plus a bit more for dusting` | unchanged | `_NOT_AN_AMOUNT` knows `a little` but not `a bit`. |
+
+This fails the rubric's "numbers that are not leading quantities" case. The client also cannot tell which lines were left unscaled.
+
+**3. The detection logic is too complex for its purpose (clarity).**
+- `_SECOND_AMOUNT` (`main.py:141-154`) has seven alternatives, with lookbehinds, nested unit and number lists, and `_NOT_AN_AMOUNT` as an exception pass on top.
+- The per-branch comments mostly give one example each, not the rule. The `about|around|roughly|approximately` group is duplicated.
+- Findings 1 and 2 pull this regex in opposite directions. Adding more words would lengthen it without closing either gap.
+- The feature adds about 105 lines for a task that says to assume ingredients like `200 g flour`. That is not a small diff.
+
+A simpler, documented rule for which forms are supported would fix this. For example, scale one leading quantity and leave a line unchanged only for a short, stated set of signals. The tests should then claim only that.
+
+**4. `main.py:184` is over 120 characters (clarity).** An explanatory comment is appended to the condition, while neighbouring code stays around 100. Put the comment on its own line above.
+
+## Non-blocking
+- `9 inch pie crust` becomes `18 inch pie crust`, while `1-inch piece ginger` is preserved.
+- `1  1/2 cups milk` (two spaces) is left unchanged.
+- Several regex branches have no test, including `around|roughly|approximately`, `few`, and the `as|if` lookaheads.
+- The lower factor bound has no accepted-value test at exactly `0.000001`.
+
+## What holds up
+- Decimals, ASCII and Unicode fractions, ranges and attached units are handled correctly for the required forms.
+- Arithmetic is exact and output is rounded, so there is no float noise.
+- Tests confirm 422 for 0, negative, nan, inf, non-numeric, huge and missing factors, and 404 for unknown and oversized ids.
+- Tests go through the API and confirm that the stored recipe is not modified.
+
+VERDICT: REVISE
+
+RESULT success turns=9 duration_s=92
