@@ -1,0 +1,116 @@
+MODEL claude-opus-5-5  MODE acceptEdits
+
+TOOL Read: /Users/[REDACTED]/recipe-task-b/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-task-b/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-task-b/assignments/08-agent-orchestration/starter/docs/TASKS.md
+
+TOOL Glob: **/*
+
+TOOL Bash: cat > /tmp/edit_task_b.py <<'E'
+from pathlib import Path
+p=Path("main.py"); s=p.read_text()
+old='''def list_recipes():
+    with closing(get_db()) as conn:
+        rows = conn.execute("SELECT * FROM recipes ORDER BY id").fetchall()
+    return [_row_to_recipe(r) for r in rows]
+'''
+new='''def list_recipes(tag: str | None = None):
+    wanted = None if tag is None else _normalize_tag(tag)
+    if wanted == "":
+        raise HTTPException(status_code=422, detail="tag must not be empty")
+    with closing(get_db()) as conn:
+        rows = conn.execute("SELECT * FROM recipes ORDER BY id").fetchall()
+    recipes = [_row_to_recipe(r) for r in rows]
+    if wanted is None:
+        return recipes
+    return [r for r in recipes if wanted in map(_normalize_tag, r["tags"])]
+'''
+assert s.count(old)==1
+s=s.replace(old,new)
+anchor='@app.get("/recipes")\n'
+assert s.count(anchor)==1
+s=s.replace(anchor,'def _normalize_tag(tag: str) -> str:\n    return tag.strip().casefold()\n\n\n'+anchor)
+p.write_text(s)
+p=Path("test_main.py"); s=p.read_text()
+anchor='def test_unknown_recipe_404'
+assert s.count(anchor)==1
+s=s.replace(anchor,'''def _create(tags):
+    return client.post("/recipes", json={"title": "Tagged", "tags": tags}).json()["id"]
+
+
+def _ids(**params):
+    r = client.get("/recipes", params=params)
+    assert r.status_code == 200
+    return {rec["id"] for rec in r.json()}
+
+
+def test_no_tag_returns_all_recipes():
+    created = {_create(["breakfast"]), _create(["dinner"]), _create([])}
+    assert created <= _ids()
+
+
+def test_tag_filter_matches_exact_whole_tag():
+    match = _create(["quick", "breakfast"])
+    others = {_create(["breakfast-ish"]), _create(["second breakfast"]), _create([])}
+    ids = _ids(tag="breakfast")
+    assert match in ids
+    assert not others & ids
+
+
+def test_tag_filter_ignores_case_and_surrounding_whitespace():
+    match = _create([" BreakFast "])
+    assert match in _ids(tag="breakfast")
+    assert match in _ids(tag="  BREAKFAST ")
+
+
+def test_unused_tag_returns_empty_list():
+    r = client.get("/recipes", params={"tag": "no-recipe-has-this-tag"})
+    assert r.status_code == 200
+    assert r.json() == []
+
+
+def test_blank_tag_is_422():
+    for blank in ("", "   ", "\\t"):
+        assert client.get("/recipes", params={"tag": blank}).status_code == 422
+
+
+'''+anchor)
+p.write_text(s)
+E
+python3 /tmp/edit_task_b.py; rm /tmp/edit_task_b.py; ls .venv/bin/python; which python; python -m pytest -q; .venv/bin/python -m pytest -q; git status --short; git diff --stat
+  -> This Bash command contains multiple operations. The following parts require approval: cat, python3 /tmp/edit_task_b.py, rm /tmp/edit_task_b.py, ls .venv/bin/python, .venv/bin/python -m pytest -q
+
+AGENT: The combined command was blocked, so I'll use the edit tool and run the tests on their own.
+
+TOOL Edit: /Users/[REDACTED]/recipe-task-b/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-task-b/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Bash: python -m pytest -q
+
+TOOL Bash: git status --short
+  -> 8 passed, 1 warning in 0.21s
+
+AGENT: The tag filter is in: `GET /recipes?tag=breakfast` now returns only recipes with that tag.
+
+**What I changed**
+- **`main.py`**:
+  - `list_recipes` takes an optional `tag`. Without it, all recipes come back as before.
+  - A blank tag returns 422, and a tag no recipe has returns 200 with `[]`.
+  - A small helper, `_normalize_tag`, strips whitespace and ignores case. It is applied to both the query and the stored tags, so a stored `" BreakFast "` matches too.
+- **`test_main.py`**: five new tests and two small helpers, covering your four decisions. I put them before `test_unknown_recipe_404` rather than at the end of the file, which should reduce merge conflicts with agent A.
+
+I added no dependencies and ran no git commands that change state (only `git status`).
+
+**Test result:** `python -m pytest -q` gives 8 passed. There is one `StarletteDeprecationWarning`, raised inside the installed FastAPI package.
+
+**Remaining risks**
+- **Merge:** agent A's `/shopping-list` work edits the same two files. My `main.py` change sits around `list_recipes`, so a textual conflict is possible. Rerun the full suite after merging.
+- **422 format:** the blank-tag error has a plain string `detail`, while FastAPI's own validation errors use a list. Clients that parse `detail` should expect both.
+- **Performance:** filtering happens in Python after reading every row, because tags are stored as JSON text. That is fine at this size, but slow for a large table.
+- **Shared test database:** tests write to the real `recipes.db`, as they did before, so rows build up between runs. My tests tolerate this, except that `test_unused_tag_returns_empty_list` would fail if someone stored the tag `no-recipe-has-this-tag`.
+- **Repeated parameters:** I didn't define or test `?tag=a&tag=b`. I expect FastAPI to use only one of the values.
+
+RESULT success turns=10 duration_s=34
