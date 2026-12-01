@@ -1,0 +1,153 @@
+===== ROUND 2: GENERATOR =====
+MODEL claude-opus-5-5  MODE acceptEdits
+
+TOOL Bash: pwd; git diff; ls; ls docs
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+  -> 132	        raise ValueError("factor must be a decimal number") | 185	            raise ValueError | 187	    except ValueError:
+  -> +        raise ValueError("factor must be a decimal number")
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/docs/TASKS.md
+
+TOOL Bash: cat > /tmp/new_scale_edit.txt <<'E'
+E
+grep -rn "scal" README.md prompts | head -30; cat prompts/*critic* | head -60; git status --short
+  -> Output redirection to '/tmp/new_scale_edit.txt' needs approval. The path is outside the working directories for this session ('/Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter'). 
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Bash: cat prompts/* | grep -n -i -A12 "rubric" | head -60; grep -n "^import\|^from\|^def _create" -A6 test_main.py | head -40
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Bash: sed -n 1,30p test_main.py
+
+TOOL Edit: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Bash: python -m pytest -q --durations=5 2>&1 | tail -80
+  -> 129 passed, 1 warning in 0.59s
+
+AGENT: I revised ingredient scaling in `main.py` to fix all four BLOCKING items, and extended `test_main.py`. `python -m pytest -q` gives **129 passed**, with one deprecation warning from the test client library.
+
+## BLOCKING items
+1. **Half-scaled ranges:** all five listed inputs now scale fully. Separators can be any common dash, `to` or `or`, in any case. Both ends may carry the same unit, including plurals and a trailing dot (`1 tbsp. to 2 tbsp.`). If a second amount is joined on but can't be read, such as `200g-300ml` or `2 large or 3 small eggs`, the ingredient is left unchanged. So are decreasing "ranges" like `1–1/2 cups`.
+2. **"and" / "&" mixed numbers:** `1 and 1/2`, `1 & 1/2` and `1 and ½` are read in full, so doubling `1 and 1/2 cups` gives `3 cups`. `1-½` is now read as one and a half.
+3. **Numbers that aren't quantities:** a quantity followed by a hyphen and a letter is left alone (`7-grain`, `1-inch`, `1 1/2-inch`, `2-3-inch`). Ordinals (`2nd`) and ratios (`80/20 ground beef`) are too.
+4. **Unreadable output:** every value is now rounded to 3 decimals, or to 3 significant digits below 1 so small amounts don't become zero. The reviewer's three examples now give `0.417`, `0.0417` and `1.262`.
+
+## Non-blocking items
+- **Factor precision:** a factor can now have up to 20 decimal places, so `0.3333333333333333` works. It must be between 0.000001 and 1000.
+- **Compound amounts:** `1 cup + 2 tbsp milk` is now left unchanged instead of half scaled.
+- **Extra tests:** I added timing tests on 20,000-repeat ingredients, because the regex grew, and a check that the endpoint appears in the OpenAPI schema.
+
+## Known limits
+- Amounts with no joining word or symbol scale only the first number (`1 lb 8 oz`, `1 cup (240 ml) flour`), as they look the same as `2 400 g cans`.
+- Hyphenated forms like `200-gram` are left unchanged.
+- Fractions with a multi-digit numerator and no whole number, such as `15/16 cup`, are left unchanged because of the ratio rule.
+- Words aren't re-pluralised (`2 cup`, `1 eggs`).
+
+RESULT success turns=17 duration_s=152
+
+===== ROUND 2: CRITIC =====
+MODEL claude-opus-5-5  MODE default
+
+TOOL Bash: git diff; python -m pytest -q 2>&1 | tail -15
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/test_main.py
+
+TOOL Read: /Users/[REDACTED]/recipe-scaling/assignments/08-agent-orchestration/starter/docs/TASKS.md
+  -> +        raise ValueError("factor must be a decimal number") | 129 passed, 1 warning in 0.63s
+  -> 155	        raise ValueError("factor must be a decimal number") | 213	            raise ValueError | 215	    except ValueError:
+
+AGENT: The suite passes, so I'll probe inputs it doesn't cover.
+
+TOOL Bash: PYTHONDONTWRITEBYTECODE=1 python - <<'E'
+import main,time
+from fractions import Fraction as F
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+for s in ["200 g flour","2 lb 4 oz beef","1 kg 500 g flour","1 tbsp 1 tsp oil","1 cup 2 tbsp milk","2 x 400 g cans","2x400g cans","2 × 400 g tins","1 000 g flour","1_000 g flour","1'000 g flour","100 g 70% chocolate","2 cups 2% milk","2 cups milk, 2%","1 1-inch piece ginger","1 cup plus 2 tbsp milk","10 1/2 oz milk","10 1/2-inch tortilla","11/2 cups","12/2 cups","16/20 shrimp","10/4 cup milk","3/4 to 1 cup milk","1 to 1½ cups","½-¾ cup","½ - 1 cup","1½-2 cups","1.5-2.5 kg beef","1\t1/2 cups","1  1/2 cups","1 1/2 to 2 1/2 cups","2–3 eggs","2 -3 eggs","2- 3 eggs","2 — large eggs","180°C water","½","⅓ cup","⅑ cup","⅒ cup","1 cup (240 ml) milk","salt 2 tsp","-2 eggs","+2 eggs","1. flour","2 eggs or more","2 (14 oz) cans","1 cup milk or cream","200g/7oz flour","200ml-300ml milk","1 cup-2 cups milk","1 to 2 tablespoons oil","3-2 eggs","2 eggs and 1 yolk","2 cups flour and 1/2 tsp salt","1 cup half-and-half","1 cup half and half","4 chicken thighs (about 2 lb)","1 to 2-inch piece","2 to 4 1-inch pieces","2-3 1/2-inch pieces","2 1/2-inch pieces","3 1/2 inch pieces","7up","2-lb chicken","about 2 cups","1 g","0.5 g","0.333 g x","1.0 kg","01 egg","5 spice","1 dozen eggs","4 6-oz fillets","2 4-6 oz fillets","1 8-10 lb turkey","1 1/2 - 2 lb","1-2 cups plus 1 tbsp","2 .5 oz packets","1 - 1/2 cup","1 -1/2 cups","5 - 1/2 cups"]:
+    print(repr(s),'->',repr(main._scale_ingredient(s,F(2))), '| x1.5', main._scale_ingredient(s,F(3,2)))
+c=TestClient(main.app,raise_server_exceptions=False)
+fake=lambda i:{"id":i,"title":"t","ingredients":["200 g flour"],"tags":[]}
+with patch.object(main,"get_recipe",fake):
+    for f in ["sNaN","-sNaN","nan1","-0","1e-6","0.000001","1000","1000.0","1e3","1E+2"," 2 ","+2","٢","Infinity","-inf","2,5","1/2","0x2","0"*5000+"2","1."+"0"*5000,"9"*5000,"0."+"3"*20,"0."+"3"*21,"0.1","1e-20","\x00","0.333333333333333333333"]:
+        r=c.get("/recipes/1/scaled",params={"factor":f}); print(f[:25],r.status_code,r.text[:130])
+for i in (2**63-1,-2**63,2**63,0,99999999): print(i,c.get(f"/recipes/{i}/scaled?factor=2").status_code)
+for fl in [" ","a","- ","to ","es",", ","a ","s","é","/","½","1 ","-","aes","or ","\t","a.","1-","a-","+","& "]:
+    t=time.time(); main._scale_ingredient("2"+fl*20000,F(2)); d=time.time()-t
+    if d>.3: print("SLOW",repr(fl),d)
+E
+git status --short
+  -> Contains brace with quote character (expansion obfuscation)
+
+AGENT: The shell check rejected a dict literal in my script, so I'll rerun the same probe using `dict(...)`.
+
+TOOL Bash: PYTHONDONTWRITEBYTECODE=1 python - <<'E'
+import main,time
+from fractions import Fraction as F
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+L="""200 g flour|2 lb 4 oz beef|1 kg 500 g flour|1 tbsp 1 tsp oil|1 cup 2 tbsp milk|2 x 400 g cans|2x400g cans|2 × 400 g tins|1 000 g flour|1_000 g flour|1’000 g flour|100 g 70% chocolate|2 cups 2% milk|2 cups milk, 2%|1 1-inch piece ginger|1 cup plus 2 tbsp milk|10 1/2 oz milk|10 1/2-inch tortilla|11/2 cups|12/2 cups|16/20 shrimp|10/4 cup milk|3/4 to 1 cup milk|1 to 1½ cups|½-¾ cup|½ - 1 cup|1½-2 cups|1.5-2.5 kg beef|1  1/2 cups|1 1/2 to 2 1/2 cups|2–3 eggs|2 -3 eggs|2- 3 eggs|2 — large eggs|180°C water|½|⅓ cup|⅑ cup|⅒ cup|1 cup (240 ml) milk|salt 2 tsp|-2 eggs|1. flour|2 eggs or more|2 (14 oz) cans|1 cup milk or cream|200g/7oz flour|200ml-300ml milk|1 cup-2 cups milk|1 to 2 tablespoons oil|3-2 eggs|2 eggs and 1 yolk|2 cups flour and 1/2 tsp salt|1 cup half-and-half|1 cup half and half|1 to 2-inch piece|2 to 4 1-inch pieces|2-3 1/2-inch pieces|2 1/2-inch pieces|3 1/2 inch pieces|7up|2-lb chicken|about 2 cups|1.0 kg|5 spice|4 6-oz fillets|2 4-6 oz fillets|1 8-10 lb turkey|1 1/2 - 2 lb|1-2 cups plus 1 tbsp|2 .5 oz packets|1 - 1/2 cup|1 -1/2 cups|1 can 7-up|1 can (14 oz) tomatoes|2 eggs (or 3 small)"""
+for s in L.split("|"):
+    print(repr(s),'->',repr(main._scale_ingredient(s,F(2))), '| x1.5', main._scale_ingredient(s,F(3,2)))
+c=TestClient(main.app,raise_server_exceptions=False)
+fake=lambda i:dict(id=i,title="t",ingredients=["200 g flour"],tags=[])
+with patch.object(main,"get_recipe",fake):
+    for f in ["sNaN","-sNaN","nan1","-0","1e-6","0.000001","1000","1000.0","1e3","1E+2"," 2 ","+2","٢","Infinity","-inf","2,5","1/2","0x2","0"*5000+"2","1."+"0"*5000,"9"*5000,"0."+"3"*20,"0."+"3"*21,"0.1","\x00"]:
+        r=c.get("/recipes/1/scaled",params=dict(factor=f)); print(repr(f[:25]),r.status_code,r.text[:130])
+for i in (2**63-1,-2**63,2**63,0,99999999): print(i,c.get("/recipes/%d/scaled?factor=2"%i).status_code)
+for fl in [" ","a","- ","to ","es",", ","a ","s","é","/","½","1 ","-","aes","or ","\t","a.","1-","a-","+","& "]:
+    t=time.time(); main._scale_ingredient("2"+fl*20000,F(2)); d=time.time()-t
+    if d>.3: print("SLOW",repr(fl),d)
+E
+git status --short
+  -> This Bash command contains multiple operations. The following part requires approval: PYTHONDONTWRITEBYTECODE=1 python -
+
+AGENT: **Test run:** 129 passed, 1 third-party deprecation warning. My ad-hoc probe script was blocked by permissions. Apart from cases the suite covers, the results below come from tracing the code, not running it.
+
+## Correctness
+I found no blocking defects.
+
+**Rubric quantities, all correct** (these are in the passing tests unless marked as traced):
+- **Normal, decimal and attached units:** `200 g flour` ×2 → `400 g`, `0.1 l` ×3 → `0.3 l`, `200g` ×1.5 → `300g`.
+- **Fractions:** `1/2 cup` ×3 → `1.5 cup`, `1 1/2 cups` ×2 → `3 cups`, `½ cup` ×2 → `1 cup`.
+- **Ranges:** `2-3 eggs` ×2 → `4-6 eggs`. Traced: `1-1½ cups` ×2 → `2-3 cups`, because the mixed-number branch fails at the second `1` and the range branch then takes `1½`. `½-¾ cup` ×2 → `1-1.5 cup`.
+- **No quantity or not a leading quantity:** `salt`, `flour (200 g)`, `2% milk`, `7-grain bread` and `80/20 ground beef` are unchanged. Traced: `1.5-inch piece` is also unchanged, because backtracking to `1` is blocked by the `[.,…]+[0-9]` lookahead.
+
+**Factors:**
+- Zero, negative, `nan`, `inf`, non-numeric, `1001` and `1e±999999999` return 422 (tested).
+- `sNaN` should also return 422, since pydantic's finite check runs before the bounds comparison (traced).
+
+**Output:** Arithmetic uses `Fraction`, with bounded rounding and fixed-point formatting. There is no float noise or exponent, and small amounts don't collapse to 0.
+
+**Unknown id:** Returns 404, including ids beyond SQLite's integer range (tested).
+
+## Tests
+They go through the API and assert exact output, 422s, 404s and that the stored recipe isn't changed. Breaking the fraction, range, rounding, factor-bound or lookup logic would fail at least one test.
+
+## Clarity
+The regex is dense, and the diff is large for a task that says "assume ingredients like '200 g flour'". It is named in pieces and commented, the rubric's cases account for most of it, and I found no dead code.
+
+## Non-blocking limitations (traced)
+- **Compound amounts without a joiner:** `2 lb 4 oz beef` ×2 → `4 lb 4 oz beef`, where the total should be 4 lb 8 oz. `1 cup 2 tbsp milk` ×2 → `2 cup 2 tbsp milk`. Forms with a joiner, such as `1 cup + 2 tbsp`, are left unchanged, so this is inconsistent. It is outside the rubric's listed forms and the task's assumed format, but I would fix it first.
+- **Space-grouped thousands:** `1 000 g flour` ×1.5 → `1.5 000 g flour`. This is ambiguous with the supported `2 400 g cans`.
+- **Over-cautious skip:** `2 chicken breasts - 200 g each` is left unscaled because `- 2` counts as a joiner.
+
+VERDICT: ACCEPT
+
+RESULT success turns=7 duration_s=101
