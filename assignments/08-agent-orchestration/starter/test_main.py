@@ -165,6 +165,29 @@ def test_scaled_does_not_modify_stored_recipe():
         ("2 tomatoes", "2", "4 tomatoes"),
         ("2 tbsp butter, plus more for greasing", "2", "4 tbsp butter, plus more for greasing"),
         ("2", "1.5", "3"),
+        ("½ cup milk", "2", "1 cup milk"),
+        ("½cup milk", "3", "1.5cup milk"),
+        ("1½ cups milk", "2", "3 cups milk"),
+        ("1 ½ cups milk", "2", "3 cups milk"),
+        ("12¼ cups milk", "2", "24.5 cups milk"),
+        ("⅓ cup oil", "3", "1 cup oil"),
+        ("⅞ cup oil", "2", "1.75 cup oil"),
+        ("⅒ cup oil", "10", "1 cup oil"),
+        ("½-¾ cup milk", "2", "1-1.5 cup milk"),
+        ("1 to 1½ cups milk", "2", "2 to 3 cups milk"),
+        # Words that only look like a second amount.
+        ("2 cups half and half", "2", "4 cups half and half"),
+        ("2 cups half & half", "2", "4 cups half & half"),
+        ("2 tsp five-spice powder", "2", "4 tsp five-spice powder"),
+        ("2 tsp salt and pepper", "2", "4 tsp salt and pepper"),
+        ("2 oranges", "2", "4 oranges"),
+        ("2 twelve-oz cans beans", "2", "4 twelve-oz cans beans"),
+        ("2 fl oz rum", "2", "4 fl oz rum"),
+        ("2 cups lemon verbena", "2", "4 cups lemon verbena"),
+        ("2 cups nonplussed greens", "2", "4 cups nonplussed greens"),
+        ("2 tbsp butter, plus an extra pat", "2", "4 tbsp butter, plus an extra pat"),
+        ("2 tbsp oil plus a little more to fry", "2", "4 tbsp oil plus a little more to fry"),
+        ("2 tbsp oil plus additional to fry", "2", "4 tbsp oil plus additional to fry"),
     ],
 )
 def test_scaled_quantities(ingredient, factor, expected):
@@ -188,10 +211,24 @@ def test_scaled_quantities(ingredient, factor, expected):
         # Compound amounts must never be half-scaled.
         "2 lb 4 oz beef", "1 cup 2 tbsp milk", "1 tbsp 1 tsp oil", "1 cup plus two tbsp milk",
         "2 and a half cups milk", "2 and half cups milk", "2 cups ½ tbsp milk",
-        "1 cup minus a tbsp milk", "1 cup (240 ml) milk", "2 400 g cans tomatoes", "1 14-oz can tomatoes", "2 x 400 g cans",
+        "1 cup minus a tbsp milk", "1 cup (240 ml) milk", "2 400 g cans tomatoes",
+        "1 14-oz can tomatoes", "2 x 400 g cans",
+        # Second unit, with no digits or leading joiner.
+        "1 lb twelve oz beef", "2 pounds eleven ounces beef", "1 cup less a tbsp milk",
+        "1 pound half an ounce beef", "1 tsp and a pinch salt", "1 tablespoon one teaspoon oil",
+        "1 kg fifty grams flour", "1 l fifty ml milk", "1 litre one deciliter milk",
+        "1 quart one pint stock", "1 gallon one quart stock", "1 lbs one tbsps oil",
+        # Joiner right after the quantity.
+        "2 and quarter cups milk", "2 and-a-half cups milk", "2 AND a half cups milk",
+        "2 plus half cups milk", "2 less a spoonful", "2 minus a spoonful", "2 to three eggs",
+        "2 or three eggs", "2 & a half cups milk", "2 + half cups milk",
+        # "Plus" or "minus" with a real second amount.
+        "1 cup plus quarter cup milk", "1 cup plus another tbsp milk", "2 eggs plus one yolk",
+        "2 eggs, plus a yolk", "2 eggs + one yolk", "2 eggs minus a yolk",
+        "2 eggs plus two extra yolks", "4 tbsp butter, plus an extra tbsp for greasing",
         # Forms that aren't supported.
-        "½ cup milk", "1½ cups milk", "1 ½ cups milk", "1-1/2 cups milk", "1 and 1/2 cups milk",
-        "200g-300g flour", "200 g - 300 g flour", "1 cup or 2 cups milk", "2to3 eggs",
+        "1-½ cups milk", "½½ cup milk", "½-inch piece ginger", "½% milk", "1½ ½ cups milk",
+        "1-1/2 cups milk", "1 and 1/2 cups milk", "200g-300g flour", "200 g - 300 g flour", "1 cup or 2 cups milk", "2to3 eggs",
         "2 omega-3 eggs",
     ],
 )
@@ -207,7 +244,10 @@ def test_scaled_recipe_without_ingredients():
 
 @pytest.mark.parametrize(
     "factor",
-    ["", "abc", "1_0", "0", "-1", "nan", "inf", "1001", "1e999999999", "1e-999999999", "0.0000001"],
+    [
+        "", "abc", "1_0", "0", "-1", "nan", "inf", "1001", "1e999999999", "1e-999999999", "0.0000001",
+        "1." + "1" * 21,  # too many decimal places
+    ],
 )
 def test_scaled_invalid_factor_422(factor):
     assert _scaled(_create("200 g flour"), factor).status_code == 422

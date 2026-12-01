@@ -13,6 +13,7 @@ Test:
 import json
 import re
 import sqlite3
+import unicodedata
 from contextlib import closing
 from decimal import Decimal
 from fractions import Fraction
@@ -109,9 +110,13 @@ def get_recipe(recipe_id: int):
     return _row_to_recipe(row)
 
 
-# "1 1/2", "1/2", "1.5" or "200". Digit counts are bounded so int() can't hit its size limit, and
-# fractions have a one-digit numerator so that ratios ("80/20 ground beef") aren't read as one.
-_QUANTITY = r"(?:(?:[0-9]{1,9} )?[0-9]/[1-9][0-9]?|[0-9]{0,9}\.[0-9]{1,9}|[0-9]{1,9})"
+_VULGAR_FRACTION = "[¼-¾⅐-⅞]"
+# "1½", "1 1/2", "1/2", "1.5" or "200". Digit counts are bounded so int() can't hit its size limit,
+# and fractions have a one-digit numerator so that ratios ("80/20 ground beef") aren't read as one.
+_QUANTITY = (
+    rf"(?:(?:[0-9]{{1,9}} ?)?{_VULGAR_FRACTION}|(?:[0-9]{{1,9}} )?[0-9]/[1-9][0-9]?"
+    r"|[0-9]{0,9}\.[0-9]{1,9}|[0-9]{1,9})"
+)
 # <indent><quantity>[<separator><quantity>]<rest>, where rest starts with a word. That rules out
 # "2% milk" and "1-inch piece"; "00 flour" and "2nd cut" aren't amounts either.
 _INGREDIENT = re.compile(
@@ -119,9 +124,16 @@ _INGREDIENT = re.compile(
     r"(?!(?:st|nd|rd|th)\b)(\s*(?:[^\W\d_].*)?)",
     re.IGNORECASE | re.DOTALL,
 )
-# A second amount in words, as in "1 cup plus two tbsp" or "2 and a half cups".
-_AMOUNT_IN_WORDS = re.compile(
-    r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b|(?:and|plus|minus|[&+])\s+(?:an?|half)\b",
+_UNIT = re.compile(
+    r"\b(?:[km]?g|(?:kilo|milli)?grams?|[mcd]?l|(?:milli|centi|deci)?lit(?:er|re)s?|cups?|tbsps?"
+    r"|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|pints?|quarts?|gallons?|pinch(?:es)?)\b",
+    re.IGNORECASE,
+)
+# A joiner right after the quantity ("2 and a half cups", "2 to three eggs"), or "plus" anywhere
+# unless it only adds an unmeasured extra ("2 tbsp butter, plus more for greasing").
+_JOINER = re.compile(
+    r"^\s*(?:and|plus|minus|less|to|or)\b"
+    r"|(?:\bplus\b|\bminus\b|\+)(?!\s+(?:an?\s+)?(?:little\s+)?(?:more|extra|additional)\b)",
     re.IGNORECASE,
 )
 
@@ -133,7 +145,10 @@ def _reject_underscores(value):
 
 
 def _parse_quantity(text: str) -> Fraction:
-    return sum(map(Fraction, text.split()), Fraction(0))
+    # "1½" -> "1 ½" -> "1 1⁄2" -> "1 1/2"
+    spaced = re.sub(f"({_VULGAR_FRACTION})", r" \1", text)
+    ascii_text = unicodedata.normalize("NFKC", spaced).replace("\N{FRACTION SLASH}", "/")
+    return sum(map(Fraction, ascii_text.split()), Fraction(0))
 
 
 def _format_quantity(value: Fraction) -> str:
@@ -145,22 +160,23 @@ def _format_quantity(value: Fraction) -> str:
 
 
 def _scale_ingredient(ingredient: str, factor: Fraction) -> str:
-    """Scale the leading quantity, or return the text unchanged if it isn't the only amount."""
+    """Scale the leading quantity; text that shows signs of a second amount is left unchanged."""
     match = _INGREDIENT.fullmatch(ingredient)
     if match is None:
         return ingredient
-    indent, low, separator, high, rest = match.groups()
-    # Never scale half of "2 lb 4 oz beef" or "1 cup plus two tbsp milk".
-    if any(char.isnumeric() for char in rest) or _AMOUNT_IN_WORDS.search(rest):
+    indent, low_text, separator, high_text, rest = match.groups()
+    # Avoid scaling half of "2 lb 4 oz beef", "1 lb twelve oz beef" or "2 and a half cups milk".
+    has_number = any(char.isnumeric() for char in rest)
+    if has_number or len(_UNIT.findall(rest)) > 1 or _JOINER.search(rest):
         return ingredient
-    low = _parse_quantity(low)
-    scaled = indent + _format_quantity(low * factor)
-    if high:
-        high = _parse_quantity(high)
-        if high < low:  # not a range; "1-1/2 cups" may mean one and a half
-            return ingredient
-        scaled += separator + _format_quantity(high * factor)
-    return scaled + rest
+    low = _parse_quantity(low_text)
+    if high_text is None:
+        return indent + _format_quantity(low * factor) + rest
+    high = _parse_quantity(high_text)
+    if high < low:  # not a range; "1-1/2 cups" may mean one and a half
+        return ingredient
+    scaled = _format_quantity(low * factor) + separator + _format_quantity(high * factor)
+    return indent + scaled + rest
 
 
 @app.get("/recipes/{recipe_id}/scaled")
@@ -169,7 +185,7 @@ def get_scaled_recipe(
     factor: Annotated[
         Decimal,
         BeforeValidator(_reject_underscores),
-        Query(ge=0.000001, le=1000, decimal_places=20),
+        Query(ge=0.000001, le=1000, decimal_places=20),  # decimal_places bounds the exact math
     ],
 ):
     if abs(recipe_id) >= 2**63:  # outside SQLite's integer range
