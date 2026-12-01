@@ -93,3 +93,29 @@ def get_recipe(recipe_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="unknown recipe")
     return _row_to_recipe(row)
+
+
+@app.get("/shopping-list")
+def shopping_list(ids: str):
+    try:
+        if "_" in ids:  # int() would accept "1_0"
+            raise ValueError
+        wanted = list(dict.fromkeys(int(part) for part in ids.split(",")))
+    except ValueError:
+        raise HTTPException(status_code=422, detail="ids must be comma-separated integers")
+    # json_each copes with any number of ids, and with ids beyond SQLite's 64-bit range.
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            "SELECT * FROM recipes WHERE id IN (SELECT value FROM json_each(?))",
+            (json.dumps(wanted),),
+        ).fetchall()
+    recipes = {row["id"]: _row_to_recipe(row) for row in rows}
+    missing = [str(i) for i in wanted if i not in recipes]
+    if missing:
+        raise HTTPException(status_code=404, detail=f"unknown recipe ids: {', '.join(missing)}")
+    merged: dict[str, str] = {}
+    for i in wanted:
+        for ingredient in recipes[i]["ingredients"]:
+            name = ingredient.strip()
+            merged.setdefault(name.casefold(), name)
+    return {"ingredients": list(merged.values())}
