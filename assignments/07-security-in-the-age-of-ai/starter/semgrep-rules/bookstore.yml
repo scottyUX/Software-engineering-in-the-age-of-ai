@@ -1,0 +1,27 @@
+# Local rules for planted issues that `semgrep scan --config auto` (community rules) missed.
+rules:
+  - id: hardcoded-secret-assignment
+    message: Credential hardcoded in source. Read it from the environment instead.
+    severity: ERROR
+    languages: [python]
+    metadata: {category: secrets, cwe: "CWE-798: Use of Hard-coded Credentials"}
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex: {metavariable: $NAME, regex: "(?i).*(key|token|secret|password).*"}
+      - metavariable-regex: {metavariable: $VALUE, regex: ".{8,}"}
+
+  - id: innerhtml-dynamic-write
+    message: Non-constant value written to innerHTML (DOM XSS sink). Use textContent.
+    severity: ERROR
+    languages: [generic]
+    paths: {include: ["*.html"]}
+    metadata: {category: sast, cwe: "CWE-79: Cross-site Scripting"}
+    pattern-regex: '\.innerHTML\s*=\s*(?![''"])'
+
+  - id: vulnerable-requests-pin
+    message: requests older than 2.33.0 has published advisories (see pip-audit). Upgrade it.
+    severity: ERROR
+    languages: [generic]
+    paths: {include: ["requirements*.txt"]}
+    metadata: {category: sca, cwe: "CWE-1395: Dependency on Vulnerable Third-Party Component"}
+    pattern-regex: '(?m)^requests==(?:[01]\.|2\.(?:[0-9]|[12][0-9]|3[0-2])(?:\.|$))'
