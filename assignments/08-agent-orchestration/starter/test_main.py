@@ -181,11 +181,17 @@ def test_scaled_does_not_modify_stored_recipe():
         ("2 tsp five-spice powder", "2", "4 tsp five-spice powder"),
         ("2 tsp salt and pepper", "2", "4 tsp salt and pepper"),
         ("2 oranges", "2", "4 oranges"),
-        ("2 twelve-oz cans beans", "2", "4 twelve-oz cans beans"),
+        ("2 tbsp half-fat yogurt", "2", "4 tbsp half-fat yogurt"),
+        ("3 Grade A eggs", "2", "6 Grade A eggs"),
+        ("2 or more eggs", "2", "4 or more eggs"),
+        ("2 dozen eggs", "2", "4 dozen eggs"),
+        ("1 pork tenderloin", "2", "2 pork tenderloin"),
+        # Food names that contain a unit.
+        ("10 oz pound cake", "2", "20 oz pound cake"),
+        ("1 cup pound cake crumbs", "2", "2 cup pound cake crumbs"),
         ("2 fl oz rum", "2", "4 fl oz rum"),
         ("2 cups lemon verbena", "2", "4 cups lemon verbena"),
         ("2 cups nonplussed greens", "2", "4 cups nonplussed greens"),
-        ("2 tbsp butter, plus an extra pat", "2", "4 tbsp butter, plus an extra pat"),
         ("2 tbsp oil plus a little more to fry", "2", "4 tbsp oil plus a little more to fry"),
         ("2 tbsp oil plus additional to fry", "2", "4 tbsp oil plus additional to fry"),
     ],
@@ -213,7 +219,7 @@ def test_scaled_quantities(ingredient, factor, expected):
         "2 and a half cups milk", "2 and half cups milk", "2 cups ½ tbsp milk",
         "1 cup minus a tbsp milk", "1 cup (240 ml) milk", "2 400 g cans tomatoes",
         "1 14-oz can tomatoes", "2 x 400 g cans",
-        # Second unit, with no digits or leading joiner.
+        # Second amount in words, after a unit.
         "1 lb twelve oz beef", "2 pounds eleven ounces beef", "1 cup less a tbsp milk",
         "1 pound half an ounce beef", "1 tsp and a pinch salt", "1 tablespoon one teaspoon oil",
         "1 kg fifty grams flour", "1 l fifty ml milk", "1 litre one deciliter milk",
@@ -226,10 +232,20 @@ def test_scaled_quantities(ingredient, factor, expected):
         "1 cup plus quarter cup milk", "1 cup plus another tbsp milk", "2 eggs plus one yolk",
         "2 eggs, plus a yolk", "2 eggs + one yolk", "2 eggs minus a yolk",
         "2 eggs plus two extra yolks", "4 tbsp butter, plus an extra tbsp for greasing",
+        "2 tbsp butter, plus an extra pat",
+        # Joiner after the unit or item.
+        "1 cup and a half milk", "1 lb and a half beef", "1 cup AND A HALF milk",
+        "1 cup and-a-half milk", "1 cup and half milk", "1 cup and two-thirds milk",
+        "1 cup and half-cup milk", "1 cup and about a tbsp milk", "2 eggs and one yolk",
+        "2 eggs and a yolk", "2 eggs less one white", "2 eggs or an extra yolk",
+        # Other amounts in words.
+        "1 stick two tbsp butter", "2 eggs two yolks", "1 lb sixteen grams beef",
+        "1 lb twenty-one grams beef", "2 cups half and half a cup sugar",
+        "2 twelve-oz cans beans", "1 cup (about a handful) spinach",
         # Forms that aren't supported.
         "1-½ cups milk", "½½ cup milk", "½-inch piece ginger", "½% milk", "1½ ½ cups milk",
-        "1-1/2 cups milk", "1 and 1/2 cups milk", "200g-300g flour", "200 g - 300 g flour", "1 cup or 2 cups milk", "2to3 eggs",
-        "2 omega-3 eggs",
+        "1-1/2 cups milk", "1 and 1/2 cups milk", "200g-300g flour", "200 g - 300 g flour",
+        "1 cup or 2 cups milk", "2to3 eggs", "2 omega-3 eggs",
     ],
 )
 def test_scaled_leaves_unreadable_quantities_unchanged(ingredient):

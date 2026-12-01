@@ -124,16 +124,17 @@ _INGREDIENT = re.compile(
     r"(?!(?:st|nd|rd|th)\b)(\s*(?:[^\W\d_].*)?)",
     re.IGNORECASE | re.DOTALL,
 )
-_UNIT = re.compile(
-    r"\b(?:[km]?g|(?:kilo|milli)?grams?|[mcd]?l|(?:milli|centi|deci)?lit(?:er|re)s?|cups?|tbsps?"
-    r"|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|pints?|quarts?|gallons?|pinch(?:es)?)\b",
+# Any word for an amount, wherever it appears: "1 cup and a half", "2 eggs two yolks".
+_AMOUNT_WORD = re.compile(
+    r"\b(?:an?|another|several|half|third|fourth|quarter|eighth|one|two|three|four|five|six|seven"
+    r"|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen"
+    r"|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|plus|minus)\b|\+",
     re.IGNORECASE,
 )
-# A joiner right after the quantity ("2 and a half cups", "2 to three eggs"), or "plus" anywhere
-# unless it only adds an unmeasured extra ("2 tbsp butter, plus more for greasing").
-_JOINER = re.compile(
-    r"^\s*(?:and|plus|minus|less|to|or)\b"
-    r"|(?:\bplus\b|\bminus\b|\+)(?!\s+(?:an?\s+)?(?:little\s+)?(?:more|extra|additional)\b)",
+# Phrases containing those words that don't state an amount.
+_NOT_AN_AMOUNT = re.compile(
+    r"\bhalf[\s-]+(?:and|&)[\s-]+half\b(?!\s+an?\b)|\bfive[\s-]spice\b|\bhalf-fat\b|\bgrade\s+a\b"
+    r"|\bplus\s+(?:a\s+little\s+)?(?:more|extra|additional)\b",
     re.IGNORECASE,
 )
 
@@ -159,15 +160,18 @@ def _format_quantity(value: Fraction) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+def _has_amount(text: str) -> bool:
+    text = _NOT_AN_AMOUNT.sub("", text)
+    return any(char.isnumeric() for char in text) or _AMOUNT_WORD.search(text) is not None
+
+
 def _scale_ingredient(ingredient: str, factor: Fraction) -> str:
-    """Scale the leading quantity; text that shows signs of a second amount is left unchanged."""
+    """Scale the leading quantity; text that may hold a second amount is left unchanged."""
     match = _INGREDIENT.fullmatch(ingredient)
     if match is None:
         return ingredient
     indent, low_text, separator, high_text, rest = match.groups()
-    # Avoid scaling half of "2 lb 4 oz beef", "1 lb twelve oz beef" or "2 and a half cups milk".
-    has_number = any(char.isnumeric() for char in rest)
-    if has_number or len(_UNIT.findall(rest)) > 1 or _JOINER.search(rest):
+    if _has_amount(rest):  # don't scale only half of "2 lb 4 oz beef" or "1 cup and a half milk"
         return ingredient
     low = _parse_quantity(low_text)
     if high_text is None:
