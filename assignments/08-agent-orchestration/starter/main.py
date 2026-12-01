@@ -79,11 +79,21 @@ def create_recipe(recipe: RecipeIn):
     return {"id": rid, **recipe.model_dump()}
 
 
+def _normalize_tag(tag: str) -> str:
+    return tag.strip().casefold()
+
+
 @app.get("/recipes")
-def list_recipes():
+def list_recipes(tag: str | None = None):
+    wanted = None if tag is None else _normalize_tag(tag)
+    if wanted == "":
+        raise HTTPException(status_code=422, detail="tag must not be empty")
     with closing(get_db()) as conn:
         rows = conn.execute("SELECT * FROM recipes ORDER BY id").fetchall()
-    return [_row_to_recipe(r) for r in rows]
+    recipes = [_row_to_recipe(r) for r in rows]
+    if wanted is None:
+        return recipes
+    return [r for r in recipes if wanted in map(_normalize_tag, r["tags"])]
 
 
 @app.get("/recipes/{recipe_id}")
