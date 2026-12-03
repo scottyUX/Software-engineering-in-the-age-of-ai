@@ -102,12 +102,22 @@ gh auth login
 
 Follow the prompts and make sure `gh auth status` confirms you are logged in.
 
-### Clone the course repo
+### Fork and clone the course repo
+
+Unless the instructor has given you write access to the course repository, you cannot
+push a feature branch directly to it. First fork the repository on GitHub, then clone
+your fork (replace `<your-username>` below):
 
 ```bash
-git clone https://github.com/scottyUX/AI-Augmented-Software-Engineering.git
-cd AI-Augmented-Software-Engineering
+git clone https://github.com/<your-username>/Software-engineering-in-the-age-of-ai.git
+cd Software-engineering-in-the-age-of-ai
+git remote add upstream https://github.com/scottyUX/Software-engineering-in-the-age-of-ai.git
+git remote -v
 ```
+
+In this setup, `origin` is your fork (where you can push) and `upstream` is the course
+repository (where your pull request will be reviewed). If you already have write access
+to the course repository, you may clone it directly instead.
 
 ### What to improve
 
@@ -148,6 +158,7 @@ Push your branch and open a PR:
 ```bash
 git push -u origin improve-assignment-clarity
 gh pr create \
+  --repo scottyUX/Software-engineering-in-the-age-of-ai \
   --title "Improve clarity in Assignment 2" \
   --body "Explains what I improved and why it helps future students."
 ```
