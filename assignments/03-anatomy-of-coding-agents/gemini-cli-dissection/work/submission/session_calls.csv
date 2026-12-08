@@ -1,0 +1,11 @@
+call,timestamp,model,input_token_count,output_token_count,cached_content_token_count,thoughts_token_count,tool_token_count,total_token_count
+1,2026-12-04T17:21:24.632Z,gemini-3.5-flash-lite,11392,60,2030,288,0,11740
+2,2026-12-04T17:21:35.003Z,gemini-3.5-flash-lite,12036,259,8112,443,0,12738
+3,2026-12-04T17:25:13.241Z,gemini-3.5-flash-lite,15115,157,12146,2206,0,17478
+4,2026-12-04T17:25:27.231Z,gemini-3.5-flash-lite,17633,566,14186,1660,0,19859
+5,2026-12-04T17:26:28.412Z,gemini-3.5-flash-lite,20411,38,16221,27,0,20476
+6,2026-12-04T17:27:12.972Z,gemini-3.5-flash-lite,21327,979,18248,1820,0,24126
+7,2026-12-04T17:28:38.990Z,gemini-3.5-flash-lite,24920,34,20291,13,0,24967
+8,2026-12-04T17:28:54.855Z,gemini-3.5-flash-lite,25170,262,22313,377,0,25809
+9,2026-12-04T17:29:44.028Z,gemini-3.5-flash-lite,25441,38,22308,44,0,25523
+10,2026-12-04T17:29:55.591Z,gemini-3.5-flash-lite,25589,10,22301,18,0,25617
