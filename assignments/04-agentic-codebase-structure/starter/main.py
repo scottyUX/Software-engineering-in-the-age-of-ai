@@ -9,6 +9,7 @@ Run:
 Test:
     pytest
 """
+import re
 import sqlite3
 import string
 from contextlib import closing
@@ -20,6 +21,10 @@ from pydantic import BaseModel
 
 DB_PATH = Path(__file__).parent / "links.db"
 ALPHABET = string.ascii_letters + string.digits
+# A custom alias must be one URL-safe path segment, so GET /{code} can serve it.
+ALIAS_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+# Paths FastAPI (or this app) already serves; an alias with these names could never redirect.
+RESERVED_ALIASES = {"docs", "redoc", "openapi.json", "shorten"}
 
 app = FastAPI(title="Link Shortener")
 
@@ -57,8 +62,24 @@ def encode(n: int) -> str:
     return "".join(reversed(chars))
 
 
+def code_taken(conn: sqlite3.Connection, code: str) -> bool:
+    return conn.execute("SELECT 1 FROM links WHERE code = ?", (code,)).fetchone() is not None
+
+
+def validate_alias(alias: str) -> None:
+    """Reject aliases that cannot work as a redirect path."""
+    if not ALIAS_RE.fullmatch(alias):
+        raise HTTPException(
+            status_code=400,
+            detail="alias must be 1-64 characters: letters, digits, '-' or '_'",
+        )
+    if alias.lower() in RESERVED_ALIASES:
+        raise HTTPException(status_code=400, detail=f"alias '{alias}' is reserved")
+
+
 class ShortenRequest(BaseModel):
     url: str
+    alias: str | None = None
 
 
 @app.post("/shorten")
@@ -66,11 +87,29 @@ def shorten(req: ShortenRequest):
     if not req.url.startswith(("http://", "https://")):
         raise HTTPException(status_code=400, detail="url must start with http:// or https://")
     with closing(get_db()) as conn:
-        cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
-        row_id = cur.lastrowid
-        code = encode(row_id)
-        conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
-        conn.commit()
+        if req.alias is not None:
+            validate_alias(req.alias)
+            if code_taken(conn, req.alias):
+                raise HTTPException(status_code=409, detail="alias already taken")
+            try:
+                conn.execute("INSERT INTO links (code, url) VALUES (?, ?)", (req.alias, req.url))
+                conn.commit()
+            except sqlite3.IntegrityError:
+                raise HTTPException(status_code=409, detail="alias already taken")
+            code = req.alias
+        else:
+            cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
+            row_id = cur.lastrowid
+            # A custom alias may already hold encode(row_id) (e.g. alias "c" and row id 2).
+            # Pick the next free code inside the same write transaction instead of failing
+            # on the UNIQUE constraint with a 500 that would repeat on every later request.
+            code = encode(row_id)
+            attempt = 0
+            while code_taken(conn, code):
+                attempt += 1
+                code = f"{encode(row_id)}-{attempt}"
+            conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
+            conn.commit()
     return {"code": code, "short_url": f"/{code}"}
 
 
