@@ -39,6 +39,12 @@ def init_db() -> None:
                 url  TEXT NOT NULL
             )"""
         )
+        existing_columns = {
+            row[1]
+            for row in conn.execute("PRAGMA table_info(links)").fetchall()
+        }
+        if "clicks" not in existing_columns:
+            conn.execute("ALTER TABLE links ADD COLUMN clicks INTEGER DEFAULT 0")
         conn.commit()
 
 
@@ -74,10 +80,23 @@ def shorten(req: ShortenRequest):
     return {"code": code, "short_url": f"/{code}"}
 
 
+@app.get("/stats/{code}")
+def stats(code: str):
+    with closing(get_db()) as conn:
+        row = conn.execute("SELECT url, clicks FROM links WHERE code = ?", (code,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="unknown code")
+    return {"url": row["url"], "clicks": row["clicks"]}
+
+
 @app.get("/{code}")
 def redirect(code: str):
     with closing(get_db()) as conn:
+        cur = conn.execute(
+            "UPDATE links SET clicks = clicks + 1 WHERE code = ?", (code,)
+        )
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="unknown code")
         row = conn.execute("SELECT url FROM links WHERE code = ?", (code,)).fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="unknown code")
+        conn.commit()
     return RedirectResponse(url=row["url"], status_code=307)
