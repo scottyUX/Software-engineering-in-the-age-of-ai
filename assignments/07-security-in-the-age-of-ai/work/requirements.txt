@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+httpx
+pytest
+# Upgraded from 2.25.1. pip-audit reported 24 known vulnerabilities in 2.25.1 and its
+# urllib3 1.26 dependency (e.g. CVE-2023-32681 proxy credential leak, CVE-2024-35195,
+# CVE-2024-47081 .netrc leak); the newest advisory is fixed in 2.33.0.
+requests>=2.33.0
