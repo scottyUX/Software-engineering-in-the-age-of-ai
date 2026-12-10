@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gatherly - Event RSVP</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#events" id="brand-link" class="brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <div>
+          <span class="brand-name">Gatherly</span>
+          <span class="brand-sub">Event RSVP</span>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" id="nav-events-btn" class="btn btn-ghost hidden">
+          &larr; All Events
+        </button>
+        <button type="button" id="open-create-btn" class="btn btn-primary">
+          + Create Event
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Events List View -->
+    <section id="list-view" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Upcoming Events</h1>
+          <p class="muted">Browse events, track live attendance, and reserve your spot.</p>
+        </div>
+        <div class="stats-pill" id="overall-stats">Loading events...</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search by title, location, or description..."
+            aria-label="Search events"
+          />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter events by availability">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="open">Open Spots</button>
+          <button type="button" class="filter-pill" data-filter="full">Event Full</button>
+        </div>
+      </div>
+
+      <div id="events-grid" class="events-grid"></div>
+      <div id="events-empty" class="empty-state hidden">
+        <h3>No events found</h3>
+        <p class="muted" id="events-empty-text">Create your first event to start collecting RSVPs.</p>
+        <button type="button" id="empty-create-btn" class="btn btn-primary">+ Create Event</button>
+      </div>
+    </section>
+
+    <!-- Event Detail & RSVP View -->
+    <section id="detail-view" class="view hidden">
+      <div class="detail-top-bar">
+        <button type="button" id="back-to-list-btn" class="btn btn-ghost">
+          &larr; Back to Events
+        </button>
+        <div class="detail-actions">
+          <button type="button" id="detail-edit-btn" class="btn btn-secondary">Edit Event</button>
+          <button type="button" id="detail-delete-btn" class="btn btn-danger-outline">Delete</button>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <!-- Left column: Event details + Guest list -->
+        <div class="detail-main">
+          <article class="card detail-hero-card">
+            <div class="badge-row">
+              <span id="detail-status-badge" class="badge"></span>
+              <span id="detail-datetime-pill" class="meta-pill"></span>
+            </div>
+            <h1 id="detail-title" class="detail-title"></h1>
+            <p id="detail-location" class="detail-location"></p>
+            <p id="detail-description" class="detail-description"></p>
+
+            <div class="capacity-box">
+              <div class="capacity-header">
+                <span id="detail-capacity-text" class="capacity-label"></span>
+                <span id="detail-spots-text" class="capacity-sub"></span>
+              </div>
+              <div class="progress-track">
+                <div id="detail-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+          </article>
+
+          <section class="card attendees-card">
+            <div class="attendees-header">
+              <div>
+                <h2>Guest Responses</h2>
+                <p class="muted small" id="attendees-summary"></p>
+              </div>
+              <div class="filter-pills small-pills" role="group" aria-label="Filter RSVPs">
+                <button type="button" class="rsvp-filter active" data-rsvp-filter="all">All</button>
+                <button type="button" class="rsvp-filter" data-rsvp-filter="yes">Going</button>
+                <button type="button" class="rsvp-filter" data-rsvp-filter="no">Can't Go</button>
+              </div>
+            </div>
+            <ul id="attendees-list" class="attendees-list"></ul>
+            <p id="attendees-empty" class="muted empty-rsvps hidden">
+              No RSVPs yet. Be the first to respond!
+            </p>
+          </section>
+        </div>
+
+        <!-- Right column: RSVP Form -->
+        <aside class="detail-sidebar">
+          <div class="card rsvp-card">
+            <div class="rsvp-card-header">
+              <h2>RSVP to this Event</h2>
+              <span id="rsvp-full-banner" class="full-alert hidden">
+                <strong>Event full</strong> - Only existing "Yes" attendees can update their details, or you can RSVP "No".
+              </span>
+            </div>
+
+            <div id="rsvp-form-alert" class="form-alert hidden" role="alert"></div>
+
+            <form id="rsvp-form" novalidate>
+              <div class="form-group">
+                <label for="rsvp-name">Your Name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="rsvp-name"
+                  name="name"
+                  placeholder="Alex Rivera"
+                  autocomplete="name"
+                  required
+                />
+                <p class="field-error" id="err-rsvp-name"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="rsvp-email">Email Address <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="rsvp-email"
+                  name="email"
+                  placeholder="alex@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <p class="field-error" id="err-rsvp-email"></p>
+              </div>
+
+              <div class="form-group">
+                <span class="label-text">Will you attend? <span class="req">*</span></span>
+                <div class="rsvp-choices">
+                  <label class="choice-card" id="choice-yes-label">
+                    <input type="radio" name="status" value="yes" id="rsvp-status-yes" checked />
+                    <span class="choice-content">
+                      <span class="choice-title">Yes, I'm going</span>
+                      <span class="choice-sub" id="choice-yes-sub">Reserve 1 spot</span>
+                    </span>
+                  </label>
+                  <label class="choice-card" id="choice-no-label">
+                    <input type="radio" name="status" value="no" id="rsvp-status-no" />
+                    <span class="choice-content">
+                      <span class="choice-title">No, can't make it</span>
+                      <span class="choice-sub">Send regrets</span>
+                    </span>
+                  </label>
+                </div>
+                <p class="field-error" id="err-rsvp-status"></p>
+              </div>
+
+              <button type="submit" id="rsvp-submit-btn" class="btn btn-primary btn-block">
+                Submit RSVP
+              </button>
+              <p class="muted tiny form-note">
+                Already RSVPed? Submit with the same email to update your response.
+              </p>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Edit Event Modal -->
+  <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="event-modal-title">Create Event</h2>
+        <button type="button" id="close-event-modal" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div id="event-form-alert" class="form-alert hidden" role="alert"></div>
+
+      <form id="event-form" novalidate>
+        <input type="hidden" id="event-id" />
+
+        <div class="form-group">
+          <label for="event-title">Event Title <span class="req">*</span></label>
+          <input type="text" id="event-title" placeholder="e.g., Product Design Critique" required />
+          <p class="field-error" id="err-event-title"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="event-datetime">Date &amp; Time <span class="req">*</span></label>
+            <input type="datetime-local" id="event-datetime" required />
+            <p class="field-error" id="err-event-date_time"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="event-capacity">Capacity <span class="req">*</span></label>
+            <input type="number" id="event-capacity" min="1" step="1" placeholder="20" required />
+            <p class="field-error" id="err-event-capacity"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="event-location">Location <span class="req">*</span></label>
+          <input type="text" id="event-location" placeholder="e.g., Rooftop Lounge or Zoom Link" required />
+          <p class="field-error" id="err-event-location"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="event-description">Description <span class="req">*</span></label>
+          <textarea id="event-description" rows="4" placeholder="Share what attendees can expect..." required></textarea>
+          <p class="field-error" id="err-event-description"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-event-modal" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="save-event-btn" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Delete Event</h2>
+        <button type="button" id="close-delete-modal" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <p id="delete-modal-body" class="modal-body-text"></p>
+      <div class="modal-footer">
+        <button type="button" id="cancel-delete-modal" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete Event</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
