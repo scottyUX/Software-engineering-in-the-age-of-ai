@@ -1,0 +1,5 @@
+Provider List: https://docs.litellm.ai/docs/providers
+Give Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+  ! ollama/this-model-does-not-exist failed (NotFoundError: litellm.NotFoundError: OllamaException - {"error":"model 'this-model-does-not-exist' not found"}); falling back to ollama/llama3.2:1b
+answered by ollama/llama3.2:1b, fell_back=True, primary error: NotFoundError: litellm.NotFoundError: OllamaException - {"error":"model 'this-model-does-not-exist' not found"}
