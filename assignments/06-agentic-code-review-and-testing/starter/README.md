@@ -10,6 +10,13 @@ pytest                      # 3 tests should pass
 uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 ```
 
+## Guardrails
+```bash
+black --check .             # verify code formatting
+ruff check .                # run static lint checks
+pytest                      # run test suite (fails build on any failure)
+```
+
 ## Endpoints
 - `POST /habits` `{ "name": ... }`
 - `GET /habits`
