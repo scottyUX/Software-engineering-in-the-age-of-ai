@@ -12,6 +12,7 @@ Test:
 
 import sqlite3
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -92,3 +93,37 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+def _today() -> date:
+    """Return the current date. Kept separate so tests can pin "today"."""
+    return date.today()
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    """Count consecutive check-in days ending today (inclusive).
+
+    Duplicate check-ins on the same day count once, and check-ins dated after
+    today are ignored. If there is no check-in today, the streak is 0.
+    """
+    with closing(get_db()) as conn:
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute(
+            "SELECT DISTINCT day FROM checkins WHERE habit_id = ?", (habit_id,)
+        ).fetchall()
+    days = {r["day"] for r in rows}
+
+    streak = 0
+    current = _today()
+    while current.isoformat() in days:
+        streak += 1
+        if current == date.min:
+            # Nothing exists before date.min; decrementing would overflow.
+            break
+        current -= timedelta(days=1)
+    return {"habit_id": habit_id, "streak": streak}
