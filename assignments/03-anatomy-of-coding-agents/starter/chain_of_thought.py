@@ -18,7 +18,18 @@ POLICY = """Refund policy:
 """
 
 # TODO: Fill this in! Encourage step-by-step reasoning, ending with DECISION: YES/NO.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """Use the refund policy to determine whether the order is eligible.
+
+Reason through the case step by step:
+1. Check whether the purchase is within 30 days.
+2. Check whether the item is unused and in original condition.
+3. Check whether the item is final sale.
+4. Decide YES only when all three requirements are satisfied.
+
+Show concise reasoning, then end with the final line exactly:
+DECISION: YES
+or
+DECISION: NO"""
 
 CASES = [
     ("Bought 10 days ago, unused, not final sale.", "YES"),

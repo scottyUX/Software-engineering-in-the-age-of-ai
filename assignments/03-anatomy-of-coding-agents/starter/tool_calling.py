@@ -26,11 +26,11 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_order_status",
-            "description": "",  # TODO
+            "description": "Look up the current status of an order by its order ID.",  # TODO
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "order_id": {"type": "string", "description": ""},  # TODO
+                    "order_id": {"type": "string", "description": "The order ID found in the customer's message, such as 4412."},  # TODO
                 },
                 "required": ["order_id"],
             },
@@ -39,7 +39,9 @@ TOOLS = [
 ]
 
 # TODO: Fill this in! Tell the model to look up the order before answering.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """When the customer asks about an order, find the order ID in their message and call get_order_status with that ID.
+Do not answer about the order status until the tool result is available.
+After the tool call, respond briefly using the returned status."""
 
 
 def run() -> bool:

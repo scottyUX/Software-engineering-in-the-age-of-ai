@@ -13,7 +13,25 @@ MODEL = "llama3.1:8b"
 NUM_RUNS = 5
 
 # TODO: Fill this in! Include a few labeled examples (k-shot) in the system prompt.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """You are a support-ticket classifier for an online store.
+
+Classify each customer message into exactly one of these labels:
+billing, shipping, returns, technical
+
+Examples:
+Customer: "I was charged twice for my purchase."
+Label: billing
+
+Customer: "My order has not arrived and tracking has not updated."
+Label: shipping
+
+Customer: "Please help me return this item and get a refund."
+Label: returns
+
+Customer: "The website crashes whenever I open the checkout page."
+Label: technical
+
+Return only the label in lowercase, with no explanation or punctuation."""
 
 CASES = [
     ("My card was charged twice for order 4412.", "billing"),
