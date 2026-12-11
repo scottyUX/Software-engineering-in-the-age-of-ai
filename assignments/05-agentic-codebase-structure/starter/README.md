@@ -21,3 +21,16 @@ curl -X POST localhost:8000/shorten -H 'Content-Type: application/json' \
 - `main.py` — the app (`POST /shorten`, `GET /{code}`)
 - `test_main.py` — pytest suite
 - `docs/TASKS.md` — pick one task for the subagent exercise
+
+## Agent setup
+
+Repository instructions: read `AGENTS.md` and `intent.md`.
+
+Enable the committed pre-commit gate from the repository root:
+
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-commit
+```
+
+Reusable test-failure and review prompts are in `docs/PLAYBOOKS.md`.

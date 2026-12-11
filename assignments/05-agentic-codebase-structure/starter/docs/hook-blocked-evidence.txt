@@ -1,0 +1,20 @@
+PRE-COMMIT HOOK EVIDENCE
+
+Blocked run (before formatting):
+
+unformatted: File would be reformatted
+  --> main.py
+
++ /.../.venv/bin/python -m ruff format --check .
+Pre-commit gate failed; commit blocked.
+
+Passing run (after formatting and lint fixes):
+
+9 files already formatted
+All checks passed!
+......... [100%]
+9 passed in 0.20s
++ /.../.venv/bin/python -m ruff format --check .
++ /.../.venv/bin/python -m ruff check .
++ /.../.venv/bin/python -m pytest -q
+Pre-commit gate passed.

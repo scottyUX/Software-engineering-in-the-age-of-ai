@@ -9,6 +9,7 @@ Run:
 Test:
     pytest
 """
+
 import sqlite3
 import string
 from contextlib import closing
@@ -59,18 +60,37 @@ def encode(n: int) -> str:
 
 class ShortenRequest(BaseModel):
     url: str
+    alias: str | None = None
 
 
 @app.post("/shorten")
 def shorten(req: ShortenRequest):
     if not req.url.startswith(("http://", "https://")):
-        raise HTTPException(status_code=400, detail="url must start with http:// or https://")
+        raise HTTPException(
+            status_code=400, detail="url must start with http:// or https://"
+        )
+    if req.alias is not None and (
+        not req.alias or "/" in req.alias or any(char.isspace() for char in req.alias)
+    ):
+        raise HTTPException(
+            status_code=400, detail="alias must be a non-empty single path segment"
+        )
     with closing(get_db()) as conn:
-        cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
-        row_id = cur.lastrowid
-        code = encode(row_id)
-        conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
-        conn.commit()
+        try:
+            if req.alias is not None:
+                conn.execute(
+                    "INSERT INTO links (url, code) VALUES (?, ?)", (req.url, req.alias)
+                )
+                conn.commit()
+                code = req.alias
+            else:
+                cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
+                row_id = cur.lastrowid
+                code = encode(row_id)
+                conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
+                conn.commit()
+        except sqlite3.IntegrityError:
+            raise HTTPException(status_code=409, detail="alias already exists")
     return {"code": code, "short_url": f"/{code}"}
 
 

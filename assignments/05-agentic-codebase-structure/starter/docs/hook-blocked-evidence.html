@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pre-commit Hook Evidence</title>
+  <style>
+    body { background: #111827; color: #e5e7eb; font: 15px/1.5 monospace; padding: 32px; }
+    .terminal { max-width: 920px; background: #09090b; border: 1px solid #374151; border-radius: 10px; overflow: hidden; }
+    .title { background: #1f2937; color: #f9fafb; padding: 10px 16px; border-bottom: 1px solid #374151; }
+    pre { margin: 0; padding: 20px; }
+    .bad { color: #f87171; } .good { color: #4ade80; } .muted { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="title">Assignment 5 — Pre-commit hook evidence</div>
+    <pre>
+<span class="muted">$ python scripts/pre_commit_hook.py</span>
+<span class="bad">unformatted: File would be reformatted  --> main.py</span>
++ python -m ruff format --check .
+<span class="bad">Pre-commit gate failed; commit blocked.</span>
+
+<span class="muted">$ python scripts/pre_commit_hook.py  # after formatting</span>
+9 files already formatted
+All checks passed!
+......... [100%]
+9 passed in 0.20s
++ python -m ruff format --check .
++ python -m ruff check .
++ python -m pytest -q
+<span class="good">Pre-commit gate passed.</span>
+    </pre>
+  </div>
+</body>
+</html>
