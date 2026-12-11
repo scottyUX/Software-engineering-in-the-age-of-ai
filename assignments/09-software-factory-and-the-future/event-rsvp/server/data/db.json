@@ -1,0 +1,16 @@
+{
+  "events": [
+    {
+      "id": 1,
+      "title": "Test Meetup",
+      "description": "Testing capacity and duplicate RSVPs",
+      "dateTime": "2026-12-12T12:43",
+      "location": "room 101",
+      "capacity": 2,
+      "createdAt": "2026-12-11T09:44:08.964Z"
+    }
+  ],
+  "rsvps": [],
+  "nextEventId": 2,
+  "nextRsvpId": 2
+}
