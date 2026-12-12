@@ -10,6 +10,25 @@ pytest                      # 3 tests should pass
 uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 ```
 
+## Guardrails
+
+Run the full local check suite from this directory:
+
+```bash
+pip install -r requirements.txt
+pytest
+ruff check .
+black --check .
+```
+
+The checks are designed to fail the build:
+
+- `pytest` catches behavior and API regressions; a failing test exits non-zero.
+- `ruff check .` catches import, style, and likely correctness issues.
+- `black --check .` requires all Python files to use the project format.
+
+The GitHub Actions workflow runs these same commands on pushes and pull requests.
+
 ## Endpoints
 - `POST /habits` `{ "name": ... }`
 - `GET /habits`
