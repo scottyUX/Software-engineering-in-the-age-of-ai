@@ -10,13 +10,14 @@ Test:
     pytest
 """
 
+import re
 import sqlite3
 from contextlib import closing
 from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictStr, field_validator
 
 DB_PATH = Path(__file__).parent / "habits.db"
 
@@ -47,12 +48,35 @@ def init_db() -> None:
 init_db()
 
 
+# Exactly YYYY-MM-DD with ASCII digits. date.fromisoformat() alone is too lenient
+# (on Python 3.11+ it also accepts forms like "20260922"), so check the shape first.
+_ISO_DAY_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 class HabitIn(BaseModel):
-    name: str
+    name: StrictStr
+
+    @field_validator("name")
+    @classmethod
+    def name_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("habit name must not be empty or whitespace-only")
+        return value
 
 
 class CheckinIn(BaseModel):
-    day: str  # ISO date, e.g. "2026-09-22"
+    day: StrictStr  # ISO date, e.g. "2026-09-22"
+
+    @field_validator("day")
+    @classmethod
+    def day_is_iso_date(cls, value: str) -> str:
+        if not _ISO_DAY_RE.fullmatch(value):
+            raise ValueError("day must be a date in YYYY-MM-DD format, e.g. 2026-09-22")
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            raise ValueError(f"day {value!r} is not a valid calendar date") from None
+        return value
 
 
 @app.post("/habits")
