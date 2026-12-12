@@ -10,9 +10,13 @@ Run:
 Test:
     pytest
 """
+
 import json
+import math
+import re
 import sqlite3
 from contextlib import closing
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -92,10 +96,64 @@ def list_recipes(tag: str | None = None):
 @app.get("/recipes/{recipe_id}")
 def get_recipe(recipe_id: int):
     with closing(get_db()) as conn:
-        row = conn.execute("SELECT * FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+        row = conn.execute(
+            "SELECT * FROM recipes WHERE id = ?", (recipe_id,)
+        ).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="unknown recipe")
     return _row_to_recipe(row)
+
+
+_LEADING_QTY_RE = re.compile(
+    r"^(\s*)(?:(\d+)\s+(\d+)/(\d+)|(\d+)/(\d+)|(\d+(?:\.\d+)?))(?!\s*%)(?=$|\s|[a-zA-Z])(.*)$"
+)
+
+
+def _format_quantity(value: Decimal) -> str:
+    """Format a scaled Decimal quantity without trailing zeros or float noise."""
+    if 0 < value < Decimal("0.000001"):
+        return f"{value.normalize():f}"
+    formatted = f"{value:.6f}".rstrip("0").rstrip(".")
+    return formatted or "0"
+
+
+def _scale_ingredient(ingredient: str, factor: Decimal) -> str:
+    """Scale a leading numeric or fractional quantity in an ingredient string."""
+    match = _LEADING_QTY_RE.match(ingredient)
+    if not match:
+        return ingredient
+
+    leading_ws, whole, mixed_num, mixed_den, frac_num, frac_den, dec, rest = (
+        match.groups()
+    )
+    if whole is not None or frac_num is not None:
+        num = mixed_num if whole is not None else frac_num
+        den = int(mixed_den if whole is not None else frac_den)
+        if den == 0:
+            return ingredient
+        qty = Decimal(whole or 0) + Decimal(num) / Decimal(den)
+    else:
+        qty = Decimal(dec)
+
+    scaled = qty * factor
+    return f"{leading_ws}{_format_quantity(scaled)}{rest}"
+
+
+@app.get("/recipes/{recipe_id}/scaled")
+def get_scaled_recipe(recipe_id: int, factor: float):
+    """Return a recipe with all leading ingredient quantities scaled by factor."""
+    if not math.isfinite(factor) or factor <= 0:
+        raise HTTPException(
+            status_code=400, detail="factor must be a positive finite number"
+        )
+    recipe = get_recipe(recipe_id)
+    decimal_factor = Decimal(str(factor))
+    return {
+        **recipe,
+        "ingredients": [
+            _scale_ingredient(item, decimal_factor) for item in recipe["ingredients"]
+        ],
+    }
 
 
 def _parse_recipe_ids(ids: str | None) -> list[int]:
@@ -111,7 +169,9 @@ def _parse_recipe_ids(ids: str | None) -> list[int]:
         try:
             rid = int(token)
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=f"invalid recipe id: {token}") from exc
+            raise HTTPException(
+                status_code=400, detail=f"invalid recipe id: {token}"
+            ) from exc
         if rid <= 0:
             raise HTTPException(status_code=400, detail=f"invalid recipe id: {token}")
         if rid not in seen:

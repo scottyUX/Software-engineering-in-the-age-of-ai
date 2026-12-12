@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-
 from main import app
 
 client = TestClient(app)
@@ -8,7 +7,11 @@ client = TestClient(app)
 def test_create_and_get_recipe():
     r = client.post(
         "/recipes",
-        json={"title": "Pancakes", "ingredients": ["flour", "milk"], "tags": ["breakfast"]},
+        json={
+            "title": "Pancakes",
+            "ingredients": ["flour", "milk"],
+            "tags": ["breakfast"],
+        },
     )
     assert r.status_code == 200
     rid = r.json()["id"]
@@ -47,7 +50,9 @@ def test_shopping_list_merges_and_deduplicates_preserving_order():
     # Reversing IDs reverses the recipe traversal order and keeps first-seen casing
     res_rev = client.get(f"/shopping-list?ids={r2},{r1}")
     assert res_rev.status_code == 200
-    assert res_rev.json() == {"ingredients": ["EGGS", "butter", "flour", "salt", "milk"]}
+    assert res_rev.json() == {
+        "ingredients": ["EGGS", "butter", "flour", "salt", "milk"]
+    }
 
 
 def test_shopping_list_empty_and_missing_ids():
@@ -91,11 +96,19 @@ def test_shopping_list_unknown_recipe_404():
 def test_filter_recipes_by_tag():
     r1 = client.post(
         "/recipes",
-        json={"title": "Oatmeal", "ingredients": ["oats"], "tags": ["tag-filter-breakfast"]},
+        json={
+            "title": "Oatmeal",
+            "ingredients": ["oats"],
+            "tags": ["tag-filter-breakfast"],
+        },
     )
     r2 = client.post(
         "/recipes",
-        json={"title": "Smoothie", "ingredients": ["berry"], "tags": ["quick", "tag-filter-breakfast"]},
+        json={
+            "title": "Smoothie",
+            "ingredients": ["berry"],
+            "tags": ["quick", "tag-filter-breakfast"],
+        },
     )
     r3 = client.post(
         "/recipes",
@@ -105,7 +118,12 @@ def test_filter_recipes_by_tag():
         "/recipes",
         json={"title": "Plain Rice", "ingredients": ["rice"], "tags": []},
     )
-    id1, id2, id3, id4 = r1.json()["id"], r2.json()["id"], r3.json()["id"], r4.json()["id"]
+    id1, id2, id3, id4 = (
+        r1.json()["id"],
+        r2.json()["id"],
+        r3.json()["id"],
+        r4.json()["id"],
+    )
 
     res = client.get("/recipes", params={"tag": "tag-filter-breakfast"})
     assert res.status_code == 200
@@ -158,3 +176,129 @@ def test_filter_recipes_empty_tag():
     assert res.status_code == 200
     returned_ids = [rec["id"] for rec in res.json()]
     assert r.json()["id"] not in returned_ids
+
+
+def test_scale_recipe_quantities():
+    r = client.post(
+        "/recipes",
+        json={
+            "title": "Cake",
+            "ingredients": [
+                "200 g flour",
+                "1.5 cups milk",
+                "100g butter",
+                "1/2 tsp salt",
+                "1 1/2 tbsp sugar",
+                "pinch of nutmeg",
+                "70% dark chocolate",
+            ],
+            "tags": ["dessert"],
+        },
+    )
+    assert r.status_code == 200
+    rid = r.json()["id"]
+
+    res = client.get(f"/recipes/{rid}/scaled", params={"factor": 2})
+    assert res.status_code == 200
+    assert res.json() == {
+        "id": rid,
+        "title": "Cake",
+        "ingredients": [
+            "400 g flour",
+            "3 cups milk",
+            "200g butter",
+            "1 tsp salt",
+            "3 tbsp sugar",
+            "pinch of nutmeg",
+            "70% dark chocolate",
+        ],
+        "tags": ["dessert"],
+    }
+
+    # Verify scaling down and that original recipe was not mutated
+    res_half = client.get(f"/recipes/{rid}/scaled", params={"factor": 0.5})
+    assert res_half.status_code == 200
+    assert res_half.json()["ingredients"] == [
+        "100 g flour",
+        "0.75 cups milk",
+        "50g butter",
+        "0.25 tsp salt",
+        "0.75 tbsp sugar",
+        "pinch of nutmeg",
+        "70% dark chocolate",
+    ]
+    orig = client.get(f"/recipes/{rid}")
+    assert orig.json()["ingredients"][0] == "200 g flour"
+
+
+def test_scale_recipe_float_precision():
+    r = client.post(
+        "/recipes",
+        json={"title": "Spice Mix", "ingredients": ["0.1 tsp cayenne", "1.2 g pepper"]},
+    )
+    rid = r.json()["id"]
+    res = client.get(f"/recipes/{rid}/scaled", params={"factor": 3})
+    assert res.status_code == 200
+    assert res.json()["ingredients"] == ["0.3 tsp cayenne", "3.6 g pepper"]
+
+
+def test_scale_recipe_unknown_404():
+    res = client.get("/recipes/999999/scaled", params={"factor": 2})
+    assert res.status_code == 404
+
+
+def test_scale_recipe_invalid_factor():
+    rid = client.post(
+        "/recipes", json={"title": "Tea", "ingredients": ["1 cup water"]}
+    ).json()["id"]
+
+    for bad_factor in ("0", "-1.5", "nan", "inf", "-inf"):
+        res = client.get(f"/recipes/{rid}/scaled", params={"factor": bad_factor})
+        assert res.status_code == 400
+
+    assert client.get(f"/recipes/{rid}/scaled").status_code == 422
+    assert (
+        client.get(f"/recipes/{rid}/scaled", params={"factor": "abc"}).status_code
+        == 422
+    )
+
+
+def test_scale_recipe_edge_cases():
+    r = client.post(
+        "/recipes",
+        json={
+            "title": "Edge Cases",
+            "ingredients": [
+                "1/0 tsp invalid",
+                "1 1/0 tsp invalid mixed",
+                "1-2 cups sugar",
+                "  2 eggs",
+                "1 g salt",
+            ],
+        },
+    )
+    rid = r.json()["id"]
+
+    res = client.get(f"/recipes/{rid}/scaled", params={"factor": 2})
+    assert res.status_code == 200
+    assert res.json()["ingredients"] == [
+        "1/0 tsp invalid",
+        "1 1/0 tsp invalid mixed",
+        "1-2 cups sugar",
+        "  4 eggs",
+        "2 g salt",
+    ]
+
+    res_tiny = client.get(f"/recipes/{rid}/scaled", params={"factor": 1e-8})
+    assert res_tiny.status_code == 200
+    assert res_tiny.json()["ingredients"][-1] == "0.00000001 g salt"
+
+    r_third = client.post(
+        "/recipes",
+        json={"title": "Thirds", "ingredients": ["1/3 cup milk"]},
+    )
+    res_third = client.get(
+        f"/recipes/{r_third.json()['id']}/scaled", params={"factor": 3}
+    )
+    assert res_third.status_code == 200
+    assert res_third.json()["ingredients"] == ["1 cup milk"]
