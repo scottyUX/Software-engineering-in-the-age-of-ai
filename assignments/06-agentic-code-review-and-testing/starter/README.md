@@ -34,6 +34,7 @@ The GitHub Actions workflow runs these same commands on pushes and pull requests
 - `GET /habits`
 - `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`
 - `GET /habits/{id}/checkins`
+- `GET /habits/{id}/streak`
 
 ## Files
 - `main.py` — the app

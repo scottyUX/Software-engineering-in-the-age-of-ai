@@ -12,6 +12,7 @@ Test:
 
 import sqlite3
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -92,3 +93,31 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    with closing(get_db()) as conn:
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+
+        today = date.today()
+        rows = conn.execute(
+            """SELECT DISTINCT day
+               FROM checkins
+               WHERE habit_id = ? AND day <= ?
+               ORDER BY day DESC""",
+            (habit_id, today.isoformat()),
+        ).fetchall()
+
+    checkin_days = {r["day"] for r in rows}
+    streak = 0
+    expected = today
+    while expected.isoformat() in checkin_days:
+        streak += 1
+        expected -= timedelta(days=1)
+
+    return {"habit_id": habit_id, "streak": streak}
