@@ -93,3 +93,57 @@ def get_recipe(recipe_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="unknown recipe")
     return _row_to_recipe(row)
+
+
+def _parse_recipe_ids(ids: str | None) -> list[int]:
+    """Parse a comma-separated list of recipe IDs, preserving order and deduplicating."""
+    if not ids or not ids.strip():
+        return []
+    parsed: list[int] = []
+    seen: set[int] = set()
+    for raw in ids.split(","):
+        token = raw.strip()
+        if not token:
+            continue
+        try:
+            rid = int(token)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=f"invalid recipe id: {token}") from exc
+        if rid <= 0:
+            raise HTTPException(status_code=400, detail=f"invalid recipe id: {token}")
+        if rid not in seen:
+            seen.add(rid)
+            parsed.append(rid)
+    return parsed
+
+
+@app.get("/shopping-list")
+def get_shopping_list(ids: str | None = None):
+    """Merge ingredients from the requested recipes into an order-preserving, de-duplicated list."""
+    recipe_ids = _parse_recipe_ids(ids)
+    if not recipe_ids:
+        return {"ingredients": []}
+
+    placeholders = ",".join("?" for _ in recipe_ids)
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            f"SELECT id, ingredients FROM recipes WHERE id IN ({placeholders})",
+            recipe_ids,
+        ).fetchall()
+
+    by_id = {row["id"]: json.loads(row["ingredients"]) for row in rows}
+    missing = [rid for rid in recipe_ids if rid not in by_id]
+    if missing:
+        raise HTTPException(status_code=404, detail=f"unknown recipe(s): {missing}")
+
+    ingredients: list[str] = []
+    seen_ingredients: set[str] = set()
+    for rid in recipe_ids:
+        for item in by_id[rid]:
+            cleaned = item.strip()
+            key = cleaned.casefold()
+            if cleaned and key not in seen_ingredients:
+                seen_ingredients.add(key)
+                ingredients.append(cleaned)
+
+    return {"ingredients": ingredients}
