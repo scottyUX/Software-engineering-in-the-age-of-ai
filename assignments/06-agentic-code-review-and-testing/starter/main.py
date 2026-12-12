@@ -9,12 +9,15 @@ Run:
 Test:
     pytest
 """
+
+import re
 import sqlite3
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictStr, field_validator
 
 DB_PATH = Path(__file__).parent / "habits.db"
 
@@ -29,32 +32,51 @@ def get_db() -> sqlite3.Connection:
 
 def init_db() -> None:
     with closing(get_db()) as conn:
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS habits (
+        conn.execute("""CREATE TABLE IF NOT EXISTS habits (
                 id   INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL
-            )"""
-        )
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS checkins (
+            )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS checkins (
                 id       INTEGER PRIMARY KEY AUTOINCREMENT,
                 habit_id INTEGER NOT NULL,
                 day      TEXT NOT NULL,
                 FOREIGN KEY (habit_id) REFERENCES habits (id)
-            )"""
-        )
+            )""")
         conn.commit()
 
 
 init_db()
 
 
+# Exactly YYYY-MM-DD with ASCII digits. date.fromisoformat() alone is too lenient
+# (on Python 3.11+ it also accepts forms like "20260922"), so check the shape first.
+_ISO_DAY_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 class HabitIn(BaseModel):
-    name: str
+    name: StrictStr
+
+    @field_validator("name")
+    @classmethod
+    def name_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("habit name must not be empty or whitespace-only")
+        return value
 
 
 class CheckinIn(BaseModel):
-    day: str  # ISO date, e.g. "2026-09-22"
+    day: StrictStr  # ISO date, e.g. "2026-09-22"
+
+    @field_validator("day")
+    @classmethod
+    def day_is_iso_date(cls, value: str) -> str:
+        if not _ISO_DAY_RE.fullmatch(value):
+            raise ValueError("day must be a date in YYYY-MM-DD format, e.g. 2026-09-22")
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            raise ValueError(f"day {value!r} is not a valid calendar date") from None
+        return value
 
 
 @app.post("/habits")
@@ -75,11 +97,14 @@ def list_habits():
 @app.post("/habits/{habit_id}/checkin")
 def add_checkin(habit_id: int, checkin: CheckinIn):
     with closing(get_db()) as conn:
-        habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
         if habit is None:
             raise HTTPException(status_code=404, detail="unknown habit")
         conn.execute(
-            "INSERT INTO checkins (habit_id, day) VALUES (?, ?)", (habit_id, checkin.day)
+            "INSERT INTO checkins (habit_id, day) VALUES (?, ?)",
+            (habit_id, checkin.day),
         )
         conn.commit()
     return {"habit_id": habit_id, "day": checkin.day}
@@ -92,3 +117,37 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+def _today() -> date:
+    """Return the current date. Kept separate so tests can pin "today"."""
+    return date.today()
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    """Count consecutive check-in days ending today (inclusive).
+
+    Duplicate check-ins on the same day count once, and check-ins dated after
+    today are ignored. If there is no check-in today, the streak is 0.
+    """
+    with closing(get_db()) as conn:
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute(
+            "SELECT DISTINCT day FROM checkins WHERE habit_id = ?", (habit_id,)
+        ).fetchall()
+    days = {r["day"] for r in rows}
+
+    streak = 0
+    current = _today()
+    while current.isoformat() in days:
+        streak += 1
+        if current == date.min:
+            # Nothing exists before date.min; decrementing would overflow.
+            break
+        current -= timedelta(days=1)
+    return {"habit_id": habit_id, "streak": streak}
