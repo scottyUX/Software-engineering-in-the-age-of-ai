@@ -16,7 +16,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 DB_PATH = Path(__file__).parent / "habits.db"
 
@@ -50,9 +50,30 @@ init_db()
 class HabitIn(BaseModel):
     name: str
 
+    @field_validator("name")
+    @classmethod
+    def name_must_not_be_empty(cls, name: str) -> str:
+        name = name.strip()
+        if not name:
+            raise ValueError("habit name must not be empty")
+        return name
+
 
 class CheckinIn(BaseModel):
     day: str  # ISO date, e.g. "2026-09-22"
+
+    @field_validator("day")
+    @classmethod
+    def day_must_be_iso_date(cls, day: str) -> str:
+        try:
+            parsed = date.fromisoformat(day)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "day must be a valid ISO date in YYYY-MM-DD format"
+            ) from None
+        if parsed.isoformat() != day:
+            raise ValueError("day must be a valid ISO date in YYYY-MM-DD format")
+        return day
 
 
 @app.post("/habits")

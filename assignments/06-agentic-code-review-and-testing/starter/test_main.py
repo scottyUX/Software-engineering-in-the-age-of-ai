@@ -79,3 +79,27 @@ def test_streak_unknown_habit_404(monkeypatch, tmp_path):
     response = client.get("/habits/99999/streak")
 
     assert response.status_code == 404
+
+
+def test_create_habit_rejects_empty_name(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "validation.db")
+    main.init_db()
+
+    response = client.post("/habits", json={"name": "   "})
+
+    assert response.status_code == 422
+    assert "habit name must not be empty" in response.text
+
+
+def test_checkin_rejects_malformed_day(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DB_PATH", tmp_path / "validation-day.db")
+    main.init_db()
+    habit_id = client.post("/habits", json={"name": "Read"}).json()["id"]
+
+    response = client.post(
+        f"/habits/{habit_id}/checkin",
+        json={"day": "2026-02-30"},
+    )
+
+    assert response.status_code == 422
+    assert "day must be a valid ISO date" in response.text
