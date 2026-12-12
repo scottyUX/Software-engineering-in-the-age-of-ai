@@ -93,3 +93,46 @@ def get_recipe(recipe_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="unknown recipe")
     return _row_to_recipe(row)
+
+
+def _parse_ids(raw: str) -> list[int]:
+    """Parse "1,2,3" into unique positive ints, keeping first-seen order."""
+    ids: list[int] = []
+    for part in raw.split(","):
+        part = part.strip()
+        if not part:
+            raise HTTPException(status_code=422, detail="ids must not contain empty values")
+        try:
+            value = int(part)
+        except ValueError:
+            raise HTTPException(status_code=422, detail=f"invalid recipe id: {part!r}")
+        if value <= 0:
+            raise HTTPException(status_code=422, detail=f"invalid recipe id: {part!r}")
+        if value not in ids:
+            ids.append(value)
+    return ids
+
+
+@app.get("/shopping-list")
+def shopping_list(ids: str):
+    recipe_ids = _parse_ids(ids)
+    placeholders = ",".join("?" * len(recipe_ids))
+    with closing(get_db()) as conn:
+        rows = conn.execute(
+            f"SELECT * FROM recipes WHERE id IN ({placeholders})", recipe_ids
+        ).fetchall()
+    by_id = {row["id"]: _row_to_recipe(row) for row in rows}
+    missing = [rid for rid in recipe_ids if rid not in by_id]
+    if missing:
+        raise HTTPException(status_code=404, detail={"message": "unknown recipe", "missing_ids": missing})
+
+    seen: set[str] = set()
+    ingredients: list[str] = []
+    for rid in recipe_ids:
+        for item in by_id[rid]["ingredients"]:
+            cleaned = item.strip()
+            key = cleaned.casefold()
+            if cleaned and key not in seen:
+                seen.add(key)
+                ingredients.append(cleaned)
+    return {"recipe_ids": recipe_ids, "ingredients": ingredients}
