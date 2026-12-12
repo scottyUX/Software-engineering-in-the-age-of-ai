@@ -7,7 +7,7 @@ App: [`event-rsvp/`](event-rsvp/). Generated with bolt.new (React + Vite + Tailw
 ## Prompts and iterations
 
 - Starting prompt: the course spec in [`starter/PROMPT.md`](starter/PROMPT.md), pasted unchanged.
-- Iterations: **TODO (Aymen): number of prompts and any follow-up prompts you sent to Bolt.**
+- Iterations: **1**. The first generation met the scope, so I made no follow-up prompts and did all the fixes by hand.
 
 What Bolt produced: event CRUD with modals, an event detail page with an RSVP form and guest list, a progress bar for yes-count vs. capacity, search and a "has open spots" filter, and seeded sample events, including one that is already full. It also put the capacity check in a Postgres function (`submit_rsvp`) instead of only in the UI. It did the right thing in principle, then left a back door open (issue 1).
 
