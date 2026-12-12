@@ -1,47 +1,81 @@
-"""AI-Native Teams — gateway + routing skeleton for Week 10.
+"""AI-Native Teams — gateway + routing for Week 10.
 
-Two LLM tasks of different difficulty, both routed through ONE gateway function so you
-can swap/route models in one place. Fill in the routing TODOs.
-
-Uses LiteLLM (https://docs.litellm.ai) as an OpenAI-compatible gateway across providers.
-You may point EASY_MODEL at a local Ollama model and HARD_MODEL at a hosted one.
+Two LLM tasks of different difficulty, both routed through ONE gateway function
+(`call_model`) so models are swapped/routed/logged in one place. LiteLLM is the gateway.
 
 Setup:
     pip install -r requirements.txt
-    export OPENAI_API_KEY=...        # or whatever your chosen providers need
+    ollama pull llama3.1:8b          # easy model, local => $0
+    export GROQ_API_KEY=...          # hard + fallback models (never commit it)
 Run:
-    python gateway_app.py
+    python gateway_app.py            # two demo calls
+    python bench.py                  # 10 inputs per task -> results.md
 """
+import os
 import time
 
 import litellm
 
-# TODO: choose real model ids for your providers (see litellm docs for the prefixes).
-EASY_MODEL = "ollama/llama3.1:8b"      # cheap/fast
-HARD_MODEL = "gpt-4o-mini"             # stronger
-FALLBACK_MODEL = "ollama/llama3.1:8b"  # used if the primary errors
+litellm.suppress_debug_info = True
+
+# Models are env-overridable so the policy can change without a code change.
+EASY_MODEL = os.getenv("EASY_MODEL", "ollama/llama3.1:8b")            # local, $0
+HARD_MODEL = os.getenv("HARD_MODEL", "groq/openai/gpt-oss-120b")      # strong, hosted
+FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "groq/openai/gpt-oss-20b")  # different provider than EASY
+TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "60"))
+
+# USD per 1M tokens (input, output). Groq public pricing; local Ollama = 0.
+# ponytail: hand-kept table, switch to litellm.completion_cost once it knows these ids.
+PRICES = {
+    "groq/openai/gpt-oss-120b": (0.15, 0.60),
+    "groq/openai/gpt-oss-20b": (0.075, 0.30),
+}
+
+ROUTES = {"easy": EASY_MODEL, "hard": HARD_MODEL}
+
+# Every call appends one record here: the "observability" of the gateway.
+CALL_LOG: list[dict] = []
 
 
-def call_model(model: str, prompt: str) -> str:
-    """Single choke point for all model calls — route, log, and fall back here."""
+def cost_usd(model: str, usage) -> float:
+    if model.startswith("ollama/"):
+        return 0.0
+    p_in, p_out = PRICES.get(model, (0.0, 0.0))
+    return (usage.prompt_tokens * p_in + usage.completion_tokens * p_out) / 1_000_000
+
+
+def call_model(model: str, prompt: str, _is_fallback: bool = False) -> str:
+    """Single choke point for all model calls — log, price, and fall back here."""
+    started = time.time()
     try:
         resp = litellm.completion(
             model=model,
             messages=[{"role": "user", "content": prompt}],
-            timeout=60,
+            timeout=TIMEOUT_S,
+            num_retries=0,
         )
-        return resp["choices"][0]["message"]["content"].strip()
     except Exception as exc:  # noqa: BLE001
-        # TODO: on failure, fall back to FALLBACK_MODEL (guard against infinite loops).
-        raise
+        CALL_LOG.append({"model": model, "ok": False, "error": type(exc).__name__,
+                         "latency": time.time() - started, "cost": 0.0})
+        # Loop guard: fall back exactly once, and never "fall back" to the same model.
+        if _is_fallback or model == FALLBACK_MODEL:
+            raise
+        print(f"  ! {model} failed ({type(exc).__name__}); falling back to {FALLBACK_MODEL}")
+        return call_model(FALLBACK_MODEL, prompt, _is_fallback=True)
+    CALL_LOG.append({"model": model, "ok": True, "fallback": _is_fallback,
+                     "latency": time.time() - started, "cost": cost_usd(model, resp.usage),
+                     "tokens": resp.usage.total_tokens})
+    return (resp["choices"][0]["message"]["content"] or "").strip()
 
 
 def route(task: str, prompt: str) -> str:
-    """TODO: pick EASY_MODEL for the easy task and HARD_MODEL for the hard task."""
-    model = EASY_MODEL  # TODO: change based on `task`
+    """Task-aware routing: easy -> cheap local model, hard -> strong hosted model."""
+    if task not in ROUTES:
+        raise ValueError(f"unknown task {task!r}")
+    model = ROUTES[task]
     started = time.time()
     out = call_model(model, prompt)
-    print(f"[{task}] model={model} latency={time.time() - started:.2f}s")
+    print(f"[{task}] model={CALL_LOG[-1]['model']} latency={time.time() - started:.2f}s")
     return out
 
 
