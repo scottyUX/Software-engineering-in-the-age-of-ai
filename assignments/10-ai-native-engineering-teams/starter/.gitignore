@@ -1,0 +1,10 @@
+# Week 10 starter — keep local environments, secrets and caches out of git
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log

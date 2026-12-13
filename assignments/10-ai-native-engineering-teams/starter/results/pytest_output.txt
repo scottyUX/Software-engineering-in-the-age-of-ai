@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- ~/AI-Augmented-Software-Engineering/assignments/10-ai-native-engineering-teams/starter/.venv/bin/python
+rootdir: ~/AI-Augmented-Software-Engineering/assignments/10-ai-native-engineering-teams/starter
+plugins: anyio-4.16.0
+collecting ... collected 25 items
+
+test_gateway.py::test_easy_task_routes_to_easy_model PASSED              [  4%]
+test_gateway.py::test_hard_task_routes_to_hard_model PASSED              [  8%]
+test_gateway.py::test_task_aliases_and_always_strong_policy PASSED       [ 12%]
+test_gateway.py::test_models_are_configurable_via_env PASSED             [ 16%]
+test_gateway.py::test_sentiment_prompt_version_is_configurable PASSED    [ 20%]
+test_gateway.py::test_no_fallback_when_primary_succeeds PASSED           [ 24%]
+test_gateway.py::test_fallback_on_primary_error PASSED                   [ 28%]
+test_gateway.py::test_fallback_on_timeout PASSED                         [ 32%]
+test_gateway.py::test_builtin_timeout_error_is_classified_as_timeout PASSED [ 36%]
+test_gateway.py::test_same_primary_and_fallback_does_not_loop PASSED     [ 40%]
+test_gateway.py::test_no_internal_retries_requested PASSED               [ 44%]
+test_gateway.py::test_both_models_fail_raises_gateway_error PASSED       [ 48%]
+test_gateway.py::test_errors_do_not_leak_secrets PASSED                  [ 52%]
+test_gateway.py::test_unsupported_task_is_rejected PASSED                [ 56%]
+test_gateway.py::test_latency_uses_monotonic_clock_and_is_reported PASSED [ 60%]
+test_gateway.py::test_hosted_model_cost_uses_token_counts PASSED         [ 64%]
+test_gateway.py::test_missing_token_usage_is_not_invented PASSED         [ 68%]
+test_gateway.py::test_unknown_hosted_model_cost_is_unknown PASSED        [ 72%]
+test_gateway.py::test_local_model_cost_is_zero PASSED                    [ 76%]
+test_gateway.py::test_summary_statistics PASSED                          [ 80%]
+test_gateway.py::test_percentile_nearest_rank PASSED                     [ 84%]
+test_gateway.py::test_savings_formula_and_zero_baseline PASSED           [ 88%]
+test_gateway.py::test_build_summary_comparison_with_paid_costs PASSED    [ 92%]
+test_gateway.py::test_sentiment_parser_and_keyword_check PASSED          [ 96%]
+test_gateway.py::test_benchmark_has_ten_distinct_inputs_per_task PASSED  [100%]
+
+============================== 25 passed in 1.99s ==============================

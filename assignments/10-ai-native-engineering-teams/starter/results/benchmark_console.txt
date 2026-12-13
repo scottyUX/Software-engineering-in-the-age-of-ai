@@ -1,0 +1,233 @@
+OK  W01  warmup   sentiment       ollama/llama3.2:3b       0.9835s fallback=False
+OK  W02  warmup   sentiment       ollama/llama3.1:8b       0.6712s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.15s tokens=47/2 cost=$0.000000
+OK  R01  routed   sentiment       ollama/llama3.2:3b       0.1529s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.25s tokens=52/3 cost=$0.000000
+OK  R02  routed   sentiment       ollama/llama3.2:3b       0.2545s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.24s tokens=52/3 cost=$0.000000
+OK  R03  routed   sentiment       ollama/llama3.2:3b       0.238s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.21s tokens=52/2 cost=$0.000000
+OK  R04  routed   sentiment       ollama/llama3.2:3b       0.2135s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.24s tokens=53/3 cost=$0.000000
+OK  R05  routed   sentiment       ollama/llama3.2:3b       0.2393s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.21s tokens=52/2 cost=$0.000000
+OK  R06  routed   sentiment       ollama/llama3.2:3b       0.2132s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.23s tokens=52/2 cost=$0.000000
+OK  R07  routed   sentiment       ollama/llama3.2:3b       0.2276s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.21s tokens=53/2 cost=$0.000000
+OK  R08  routed   sentiment       ollama/llama3.2:3b       0.2144s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.24s tokens=51/3 cost=$0.000000
+OK  R09  routed   sentiment       ollama/llama3.2:3b       0.2358s fallback=False
+[sentiment] model=ollama/llama3.2:3b requested=ollama/llama3.2:3b fallback=False latency=0.21s tokens=50/2 cost=$0.000000
+OK  R10  routed   sentiment       ollama/llama3.2:3b       0.2119s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=14.59s tokens=42/253 cost=$0.000000
+OK  R11  routed   bug-explanation ollama/llama3.1:8b       14.5935s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=14.74s tokens=35/265 cost=$0.000000
+OK  R12  routed   bug-explanation ollama/llama3.1:8b       14.738s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=27.33s tokens=42/490 cost=$0.000000
+OK  R13  routed   bug-explanation ollama/llama3.1:8b       27.3289s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=11.08s tokens=46/198 cost=$0.000000
+OK  R14  routed   bug-explanation ollama/llama3.1:8b       11.0847s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=27.34s tokens=59/480 cost=$0.000000
+OK  R15  routed   bug-explanation ollama/llama3.1:8b       27.3375s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=23.52s tokens=41/413 cost=$0.000000
+OK  R16  routed   bug-explanation ollama/llama3.1:8b       23.524s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=22.08s tokens=62/384 cost=$0.000000
+OK  R17  routed   bug-explanation ollama/llama3.1:8b       22.0829s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=14.07s tokens=38/245 cost=$0.000000
+OK  R18  routed   bug-explanation ollama/llama3.1:8b       14.0743s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=14.75s tokens=57/246 cost=$0.000000
+OK  R19  routed   bug-explanation ollama/llama3.1:8b       14.7534s fallback=False
+[bug-explanation] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=23.24s tokens=44/373 cost=$0.000000
+OK  R20  routed   bug-explanation ollama/llama3.1:8b       23.2449s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.49s tokens=32/3 cost=$0.000000
+OK  A01  baseline sentiment       ollama/llama3.1:8b       0.4862s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.46s tokens=37/3 cost=$0.000000
+OK  A02  baseline sentiment       ollama/llama3.1:8b       0.4626s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.46s tokens=37/3 cost=$0.000000
+OK  A03  baseline sentiment       ollama/llama3.1:8b       0.4563s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.45s tokens=37/3 cost=$0.000000
+OK  A04  baseline sentiment       ollama/llama3.1:8b       0.4488s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.51s tokens=38/4 cost=$0.000000
+OK  A05  baseline sentiment       ollama/llama3.1:8b       0.5066s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.45s tokens=37/3 cost=$0.000000
+OK  A06  baseline sentiment       ollama/llama3.1:8b       0.449s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.45s tokens=37/3 cost=$0.000000
+OK  A07  baseline sentiment       ollama/llama3.1:8b       0.4472s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.45s tokens=38/3 cost=$0.000000
+OK  A08  baseline sentiment       ollama/llama3.1:8b       0.449s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.44s tokens=36/3 cost=$0.000000
+OK  A09  baseline sentiment       ollama/llama3.1:8b       0.4432s fallback=False
+[sentiment] model=ollama/llama3.1:8b requested=ollama/llama3.1:8b fallback=False latency=0.50s tokens=35/4 cost=$0.000000
+OK  A10  baseline sentiment       ollama/llama3.1:8b       0.4987s fallback=False
+OK  P01  probe    bug-explanation ollama/llama3.2:3b       6.0967s fallback=False
+OK  P02  probe    bug-explanation ollama/llama3.2:3b       7.7575s fallback=False
+OK  P03  probe    bug-explanation ollama/llama3.2:3b       10.108s fallback=False
+OK  P04  probe    bug-explanation ollama/llama3.2:3b       5.0489s fallback=False
+OK  P05  probe    bug-explanation ollama/llama3.2:3b       9.5938s fallback=False
+OK  P06  probe    bug-explanation ollama/llama3.2:3b       13.8488s fallback=False
+OK  P07  probe    bug-explanation ollama/llama3.2:3b       15.7025s fallback=False
+OK  P08  probe    bug-explanation ollama/llama3.2:3b       11.8134s fallback=False
+OK  P09  probe    bug-explanation ollama/llama3.2:3b       16.0099s fallback=False
+OK  P10  probe    bug-explanation ollama/llama3.2:3b       15.8245s fallback=False
+{
+  "routed": {
+    "sentiment (easy)": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 0.22,
+      "median_latency_s": 0.221,
+      "p95_latency_s": 0.255,
+      "min_latency_s": 0.153,
+      "max_latency_s": 0.255,
+      "total_latency_s": 2.201,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 514,
+      "output_tokens": 24,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.2:3b"
+      ],
+      "sentiment_accuracy": "9/10"
+    },
+    "bug-explanation (hard)": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 19.276,
+      "median_latency_s": 18.418,
+      "p95_latency_s": 27.337,
+      "min_latency_s": 11.085,
+      "max_latency_s": 27.337,
+      "total_latency_s": 192.762,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 466,
+      "output_tokens": 3347,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b"
+      ],
+      "bug_identified_auto": "10/10",
+      "bug_fix_suggested_auto": "10/10"
+    },
+    "all 20": {
+      "requests": 20,
+      "successful": 20,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 9.748,
+      "median_latency_s": 5.67,
+      "p95_latency_s": 27.329,
+      "min_latency_s": 0.153,
+      "max_latency_s": 27.337,
+      "total_latency_s": 194.963,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 980,
+      "output_tokens": 3371,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b",
+        "ollama/llama3.2:3b"
+      ],
+      "sentiment_accuracy": "9/10",
+      "bug_identified_auto": "10/10",
+      "bug_fix_suggested_auto": "10/10"
+    }
+  },
+  "baseline": {
+    "sentiment via HARD_MODEL": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 0.465,
+      "median_latency_s": 0.453,
+      "p95_latency_s": 0.507,
+      "min_latency_s": 0.443,
+      "max_latency_s": 0.507,
+      "total_latency_s": 4.648,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 364,
+      "output_tokens": 32,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b"
+      ],
+      "sentiment_accuracy": "8/10"
+    }
+  },
+  "probe": {
+    "bug-explanation via EASY_MODEL": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 11.18,
+      "median_latency_s": 10.961,
+      "p95_latency_s": 16.01,
+      "min_latency_s": 5.049,
+      "max_latency_s": 16.01,
+      "total_latency_s": 111.804,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 616,
+      "output_tokens": 3119,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.2:3b"
+      ],
+      "bug_identified_auto": "10/10",
+      "bug_fix_suggested_auto": "8/10"
+    }
+  },
+  "warmup": {
+    "requests": 2,
+    "successful": 2,
+    "failed": 0,
+    "fallback_count": 0,
+    "avg_latency_s": 0.827,
+    "median_latency_s": 0.827,
+    "p95_latency_s": 0.984,
+    "min_latency_s": 0.671,
+    "max_latency_s": 0.984,
+    "total_latency_s": 1.655,
+    "total_cost_usd": 0.0,
+    "avg_cost_per_request_usd": 0.0,
+    "requests_missing_cost": 0,
+    "input_tokens": 79,
+    "output_tokens": 5,
+    "requests_missing_tokens": 0,
+    "models_used": [
+      "ollama/llama3.1:8b",
+      "ollama/llama3.2:3b"
+    ],
+    "sentiment_accuracy": "2/2"
+  },
+  "comparison": {
+    "routing_total_cost_usd": 0.0,
+    "always_strong_total_cost_usd": 0.0,
+    "savings": {
+      "absolute_usd": 0.0,
+      "percent": null,
+      "note": "baseline API cost is $0 (all local); percentage savings is undefined"
+    },
+    "sentiment_avg_latency_routed_s": 0.22,
+    "sentiment_avg_latency_always_strong_s": 0.465,
+    "sentiment_avg_latency_diff_s": 0.245,
+    "sentiment_speedup_x": 2.11,
+    "sentiment_total_latency_routed_s": 2.201,
+    "sentiment_total_latency_always_strong_s": 4.648
+  }
+}

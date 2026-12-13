@@ -1,0 +1,1283 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-13T16:44:03+00:00",
+    "python": "3.12.15",
+    "platform": "macOS-15.7.7-arm64-arm-64bit",
+    "machine": "arm64",
+    "litellm": "1.113.4",
+    "ollama_version": "ollama version is 0.22.1",
+    "ollama_list": "NAME              ID              SIZE      MODIFIED      \nllama3.2:1b       baf6a787fdff    1.3 GB    6 minutes ago    \nllama3.1:8b       46e0c10c039e    4.9 GB    6 weeks ago      \nmistral:latest    6577803aa9a0    4.4 GB    7 months ago",
+    "ollama_ps": "NAME           ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nllama3.2:1b    baf6a787fdff    1.7 GB    100% GPU     4096       4 minutes from now",
+    "config": {
+      "EASY_MODEL": "ollama/llama3.2:1b",
+      "HARD_MODEL": "ollama/llama3.1:8b",
+      "FALLBACK_MODEL": "ollama/mistral:latest",
+      "TIMEOUT_S": 180.0,
+      "FALLBACK_TIMEOUT_S": 180.0,
+      "TEMPERATURE": 0.0
+    },
+    "ollama_ps_after": "NAME           ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nllama3.2:1b    baf6a787fdff    1.7 GB    100% GPU     4096       4 minutes from now    \nllama3.1:8b    46e0c10c039e    5.2 GB    100% GPU     4096       2 minutes from now"
+  },
+  "records": [
+    {
+      "run_id": "W01",
+      "phase": "warmup",
+      "policy": "direct",
+      "task": "sentiment",
+      "input_id": "S01",
+      "input": "This product totally changed my morning routine!",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:04+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.7785,
+      "input_tokens": 47,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.7784
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "W02",
+      "phase": "warmup",
+      "policy": "direct",
+      "task": "sentiment",
+      "input_id": "S01",
+      "input": "This product totally changed my morning routine!",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:44:04+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 6.3019,
+      "input_tokens": 32,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 6.3019
+        }
+      ],
+      "output": "Positive.",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R01",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S01",
+      "input": "This product totally changed my morning routine!",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:11+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.4453,
+      "input_tokens": 47,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.4453
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R02",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S02",
+      "input": "The battery died after two days and support never answered my emails.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:11+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.2494,
+      "input_tokens": 52,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.2494
+        }
+      ],
+      "output": "Negative.",
+      "expected_label": "negative",
+      "predicted_label": "negative",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R03",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S03",
+      "input": "The package arrived on Tuesday and contained the charger and a manual.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:11+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.201,
+      "input_tokens": 52,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.201
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "neutral",
+      "predicted_label": "positive",
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "R04",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S04",
+      "input": "Absolutely love the new update, the app feels twice as fast.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:12+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.1995,
+      "input_tokens": 52,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.1995
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R05",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S05",
+      "input": "Worst hotel stay ever: dirty sheets, noisy street, rude staff.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:12+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.2464,
+      "input_tokens": 53,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.2464
+        }
+      ],
+      "output": "Negative.",
+      "expected_label": "negative",
+      "predicted_label": "negative",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R06",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S06",
+      "input": "The meeting has been moved to 3 pm in room B.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:12+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.2151,
+      "input_tokens": 52,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.2151
+        }
+      ],
+      "output": "Negative.",
+      "expected_label": "neutral",
+      "predicted_label": "negative",
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "R07",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S07",
+      "input": "Great value for the price, I would happily buy it again.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:12+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.199,
+      "input_tokens": 52,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.199
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R08",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S08",
+      "input": "The zipper broke the first time I used the bag. Very disappointed.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:12+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.2142,
+      "input_tokens": 53,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.2142
+        }
+      ],
+      "output": "Negative",
+      "expected_label": "negative",
+      "predicted_label": "negative",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "R09",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S09",
+      "input": "The book has 320 pages and is available in paperback.",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:13+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.214,
+      "input_tokens": 51,
+      "output_tokens": 2,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.214
+        }
+      ],
+      "output": "Positive",
+      "expected_label": "neutral",
+      "predicted_label": "positive",
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "R10",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "sentiment",
+      "input_id": "S10",
+      "input": "Customer service fixed my issue in five minutes, impressive!",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:44:13+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 0.2325,
+      "input_tokens": 50,
+      "output_tokens": 4,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 0.2325
+        }
+      ],
+      "output": "Impressive.",
+      "expected_label": "positive",
+      "predicted_label": null,
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "R11",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B01",
+      "input": "def avg(xs): return sum(xs) / len(xs)  # crashes on []",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:44:13+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 48.1352,
+      "input_tokens": 42,
+      "output_tokens": 253,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 48.1352
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is that it does not handle the case where the input list `xs` is empty. When an empty list is passed to the function, attempting to calculate its length with `len(xs)` raises a `ZeroDivisionError`, because you cannot divide by zero.\n\n**Fix Suggestion**\n\nTo fix this issue, we can add a simple check at the beginning of the function to return a default value (e.g., `None` or a specific error message) when the input list is empty. Here's an updated version of the code:\n\n```python\ndef avg(xs):\n    if not xs:  # Check if the list is empty\n        return None  # Return None for an empty list\n    return sum(xs) / len(xs)\n```\n\nAlternatively, you could raise a custom error or handle this situation in a way that makes sense for your specific use case.\n\n**Example Use Cases**\n\n```python\nprint(avg([1, 2, 3]))  # Output: 2.0\nprint(avg([]))  # Output: None (or the default value)\n```\n\nBy adding this simple check, we ensure that our function behaves correctly even when given an empty list as input.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R12",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B02",
+      "input": "def last(items):\n    return items[len(items)]",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:45:01+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 48.9719,
+      "input_tokens": 35,
+      "output_tokens": 265,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 48.9719
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is that it attempts to access an index of `items` that does not exist. In Python, list indices start at 0 and go up to `len(items) - 1`. Therefore, when the function tries to access `items[len(items)]`, it's essentially trying to access an element outside the bounds of the list.\n\n**Fix**\n\nTo fix this bug, we need to change the way we're accessing the last element of the list. We can use negative indexing in Python, which allows us to start counting from the end of the list. Here's the corrected code:\n\n```python\ndef last(items):\n    return items[-1]\n```\n\n**Explanation**\n\nIn this fixed version, `items[-1]` returns the last element of the list because `-1` is the index of the last element in Python lists.\n\nAlternatively, if you want to handle cases where the input list is empty, you could add a simple check:\n\n```python\ndef last(items):\n    if not items:\n        return None  # or raise an exception, depending on your requirements\n    return items[-1]\n```\n\nThis way, if `items` is an empty list, the function will return `None` (or raise an exception, if you prefer).",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R13",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B03",
+      "input": "def add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:45:50+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 80.0594,
+      "input_tokens": 42,
+      "output_tokens": 409,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 80.0593
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is due to the way Python handles default argument values. In Python, default arguments are evaluated only once at the point of function definition in the defining scope. This means that if you use a mutable object as a default argument and mutate it, you will and have mutated that object for all future calls to the function as well.\n\nIn this specific case, the `bucket` list is defined inside the function with a default value of an empty list `[]`. However, because lists are mutable objects in Python, when we append an item to the `bucket`, it modifies the original default list. This means that every time we call the `add_item` function, it will append items to the same list, resulting in unexpected behavior.\n\n**Fix**\n\nTo fix this bug, we can use a technique called \"mutable default argument trick\" or \"default argument trick\". We define the default value as `None`, and then inside the function, we check if the `bucket` is `None`. If it's `None`, we create a new list. This way, each time we call the function, it will create a new list instead of modifying the original one.\n\nHere's the corrected code:\n\n```python\ndef add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```\n\nAlternatively, you can also use a non-mutable default argument like `None` and create a new list inside the function. This approach is more explicit and easier to understand:\n\n```python\ndef add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```\n\n**Example Use Cases**\n\nHere are some example use cases for the corrected code:\n\n```python\nprint(add_item(1))  # [1]\nprint(add_item(2))  # [2]\nprint(add_item(3, add_item(1)))  # [1, 3]\n```",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R14",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B04",
+      "input": "def is_admin(user):\n    if user.role = 'admin':\n        return True\n    return False",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:47:10+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 36.0903,
+      "input_tokens": 46,
+      "output_tokens": 198,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 36.0903
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is in the line `if user.role = 'admin':`. The single equals sign (`=`) is an assignment operator, not a comparison operator. This means that instead of checking if the `role` attribute of the `user` object is equal to `'admin'`, it's actually assigning the string value `'admin'` to the `role` attribute.\n\n**Fix**\n\nTo fix this bug, we need to use the double equals sign (`==`) which is a comparison operator. Here's the corrected code:\n\n```python\ndef is_admin(user):\n    if user.role == 'admin':\n        return True\n    return False\n```\n\nHowever, this function can be simplified further by removing the unnecessary `return False` statement and directly returning the result of the condition:\n\n```python\ndef is_admin(user):\n    return user.role == 'admin'\n```\n\nThis version of the function achieves the same result but with less code.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R15",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B05",
+      "input": "count = 0\nfor i in range(1, 10):\n    count += 1\nprint(count)  # expected to count 1..10",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:47:46+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 90.442,
+      "input_tokens": 59,
+      "output_tokens": 480,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 90.4419
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe issue with this code is that it increments `count` by 1 for each iteration of the loop, but it doesn't actually perform any meaningful operation within the loop. As a result, the value of `count` remains at its initial value (0) after the loop completes.\n\nIn other words, the increment `count += 1` is executed 9 times, but since there's no condition or calculation that depends on the loop variable `i`, it doesn't affect the final count.\n\n**Fix**\n\nTo fix this bug, we need to modify the code so that it actually counts something meaningful. Here are a few possible solutions:\n\n**Solution 1: Counting numbers from 1 to 10**\n```python\ncount = 0\nfor i in range(1, 11):  # Note the change from 10 to 11!\n    count += 1\nprint(count)  # Output: 10\n```\nIn this solution, we've changed the `range` function to generate numbers from 1 to 10 (inclusive). This way, each iteration of the loop increments the count by 1.\n\n**Solution 2: Counting even or odd numbers**\n```python\ncount = 0\nfor i in range(1, 11):\n    if i % 2 == 0:\n        count += 1\nprint(count)  # Output: 5 (since there are 5 even numbers from 1 to 10)\n```\nIn this solution, we've added a conditional statement that increments the count only when `i` is an even number.\n\n**Solution 3: Counting numbers with specific properties**\n```python\ncount = 0\nfor i in range(1, 11):\n    if i > 5:\n        count += 1\nprint(count)  # Output: 4 (since there are 4 numbers greater than 5 from 1 to 10)\n```\nIn this solution, we've added a conditional statement that increments the count only when `i` is greater than 5.\n\nThese solutions demonstrate how you can modify the code to make it count something meaningful. The key takeaway is to ensure that the increment operation (`count += 1`) is executed in conjunction with some condition or calculation that depends on the loop variable `i`.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R16",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B06",
+      "input": "def read_config(path):\n    f = open(path)\n    return f.read()",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:49:17+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 72.5152,
+      "input_tokens": 41,
+      "output_tokens": 384,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 72.5152
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is that it does not handle potential exceptions that may occur when opening or reading the file. If the file at the specified path does not exist, or if there are permission issues, the `open()` function will raise an exception.\n\nAdditionally, the code does not close the file after reading its contents. This can lead to a resource leak if the function is called multiple times in quick succession.\n\n**Suggested Fix**\n\nHere's a revised version of the function that includes error handling and proper file closure:\n```python\ndef read_config(path):\n    try:\n        with open(path, 'r') as f:\n            return f.read()\n    except FileNotFoundError:\n        print(f\"Error: File '{path}' not found.\")\n        return None  # or raise an exception, depending on your requirements\n    except PermissionError:\n        print(f\"Error: Permission denied for file '{path}'.\")\n        return None  # or raise an exception, depending on your requirements\n    except Exception as e:\n        print(f\"An error occurred while reading the file: {e}\")\n        return None  # or raise an exception, depending on your requirements\n```\n**Explanation of Changes**\n\n* We use a `try`-`except` block to catch potential exceptions.\n* We open the file using a `with` statement, which ensures that the file is properly closed when we're done with it, regardless of whether an exception occurs or not.\n* We've added specific exception handlers for `FileNotFoundError`, `PermissionError`, and a catch-all handler for any other unexpected exceptions.\n\n**Best Practices**\n\n* Always handle potential exceptions in your code to prevent crashes and provide meaningful error messages.\n* Use the `with` statement to ensure that files are properly closed after use.\n* Consider raising custom exceptions or returning specific values to indicate errors, depending on your application's requirements.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R17",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B07",
+      "input": "nums = [1, 2, 3, 4]\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)\nprint(nums)",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:50:29+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 71.775,
+      "input_tokens": 62,
+      "output_tokens": 384,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 71.775
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe issue with this code is that it's trying to modify the list `nums` while iterating over it using a for loop. When an even number is found and removed from the list, the indices of the remaining elements shift down by one. However, the loop continues to iterate over the original indices, not the updated ones.\n\n**Example**\n\nLet's say we have the following list: `[1, 2, 3, 4]`. When `n = 2`, it gets removed from the list, leaving us with `[1, 3, 4]`. However, the loop still thinks there are three elements to iterate over ( indices 0, 1, and 2), so when it reaches index 2, it tries to access the fourth element (`n = 4`), which doesn't exist.\n\n**Fix**\n\nTo fix this issue, we can use a while loop instead of a for loop. We'll keep track of the current index `i` and only increment it if an even number is not found at that position. Here's the corrected code:\n\n```python\nnums = [1, 2, 3, 4]\ni = 0\nwhile i < len(nums):\n    if nums[i] % 2 == 0:\n        nums.pop(i)\n    else:\n        i += 1\n\nprint(nums)  # Output: [1, 3]\n```\n\nAlternatively, you can use a list comprehension to create a new list with only the odd numbers:\n\n```python\nnums = [1, 2, 3, 4]\nodd_nums = [n for n in nums if n % 2 != 0]\nprint(odd_nums)  # Output: [1, 3]\n```\n\nThis approach is more concise and efficient than modifying the original list while iterating over it.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R18",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B08",
+      "input": "def total_price(price, qty):\n    return price + qty",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:51:41+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 52.9396,
+      "input_tokens": 38,
+      "output_tokens": 281,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 52.9395
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is that it's attempting to add two values of different data types together: `price` (which is likely an integer or float representing the cost) and `qty` (which represents the quantity). This will result in a TypeError because you can't directly add numbers and quantities.\n\n**Fix Suggestion**\n\nTo fix this bug, we need to modify the function so that it correctly calculates the total price by multiplying the price by the quantity. Here's the corrected code:\n\n```python\ndef total_price(price, qty):\n    \"\"\"\n    Calculate the total price given a price and quantity.\n    \n    Args:\n        price (float): The cost of an item.\n        qty (int): The number of items being purchased.\n    \n    Returns:\n        float: The total price for the specified quantity.\n    \"\"\"\n    return price * qty\n```\n\n**Example Use Case**\n\n```python\nprice = 10.99  # Cost per item\nqty = 5         # Number of items\n\ntotal_cost = total_price(price, qty)\nprint(total_cost)  # Output: 54.95\n```\n\nIn this corrected version, we've replaced the `+` operator with a `*` operator to perform multiplication instead of addition. This ensures that the function correctly calculates the total price by multiplying the cost per item by the quantity being purchased.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R19",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B09",
+      "input": "def find_user(users, name):\n    for u in users:\n        if u['name'] == name:\n            return u\n    return users[0]",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:52:34+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 44.977,
+      "input_tokens": 57,
+      "output_tokens": 246,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 44.977
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe bug in this code is that it will raise an `IndexError` when the list of users is empty. This is because the function tries to access the first element of the list (`users[0]`) even if no user with the specified name was found.\n\n**Fix Suggestion**\n\nTo fix this issue, we can modify the function to return `None` (or a default value) when no user with the specified name is found. Here's the updated code:\n\n```python\ndef find_user(users, name):\n    for u in users:\n        if u['name'] == name:\n            return u\n    return None  # or some other default value\n```\n\nAlternatively, we can also use a more Pythonic way to handle this situation using the `next()` function with a generator expression:\n\n```python\ndef find_user(users, name):\n    return next((u for u in users if u['name'] == name), None)\n```\n\nIn this version, `next()` will return the first user that matches the specified name. If no such user is found, it will return `None` (or whatever value we specify as the second argument to `next()`.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "R20",
+      "phase": "routed",
+      "policy": "task_aware",
+      "task": "bug-explanation",
+      "input_id": "B10",
+      "input": "def fib(n):\n    return fib(n - 1) + fib(n - 2)",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:53:19+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 69.7292,
+      "input_tokens": 44,
+      "output_tokens": 373,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 69.7292
+        }
+      ],
+      "output": "**Bug Explanation**\n\nThe given code is an attempt to implement the Fibonacci sequence, but it has a critical flaw. The function `fib` calls itself recursively without any base case, which will lead to a **StackOverflowError**.\n\nIn other words, when `n` is greater than 1, the function calls itself with decreasing values of `n`, but never stops calling itself because there's no condition to stop the recursion. This causes the function call stack to overflow, resulting in an error.\n\n**Fix**\n\nTo fix this bug, we need to add a base case to the recursive function. The Fibonacci sequence is defined as:\n\n`F(n) = F(n-1) + F(n-2)` for `n > 2`\n`F(0) = 0`\n`F(1) = 1`\n\nHere's the corrected code:\n```python\ndef fib(n):\n    if n <= 1:  # Base case\n        return n\n    else:\n        return fib(n - 1) + fib(n - 2)\n```\nHowever, this recursive implementation is not efficient for large values of `n` because it performs many redundant calculations. A more efficient solution would be to use an iterative approach or memoization.\n\n**Memoized Solution**\n\nHere's a memoized version of the Fibonacci function:\n```python\ndef fib(n):\n    memo = {0: 0, 1: 1}  # Initialize memo dictionary\n\n    def fib_helper(k):\n        if k not in memo:\n            memo[k] = fib_helper(k - 1) + fib_helper(k - 2)\n        return memo[k]\n\n    return fib_helper(n)\n```\nThis solution stores the results of previously computed Fibonacci numbers in a dictionary, avoiding redundant calculations and improving performance for large values of `n`.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "A01",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S01",
+      "input": "This product totally changed my morning routine!",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:29+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9233,
+      "input_tokens": 32,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9232
+        }
+      ],
+      "output": "Positive.",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A02",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S02",
+      "input": "The battery died after two days and support never answered my emails.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:30+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 1.0343,
+      "input_tokens": 37,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 1.0342
+        }
+      ],
+      "output": "Negative.",
+      "expected_label": "negative",
+      "predicted_label": "negative",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A03",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S03",
+      "input": "The package arrived on Tuesday and contained the charger and a manual.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:31+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9395,
+      "input_tokens": 37,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9395
+        }
+      ],
+      "output": "Neutral.",
+      "expected_label": "neutral",
+      "predicted_label": "neutral",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A04",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S04",
+      "input": "Absolutely love the new update, the app feels twice as fast.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:32+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9357,
+      "input_tokens": 37,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9357
+        }
+      ],
+      "output": "Positive.",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A05",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S05",
+      "input": "Worst hotel stay ever: dirty sheets, noisy street, rude staff.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:33+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 1.2145,
+      "input_tokens": 38,
+      "output_tokens": 4,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 1.2145
+        }
+      ],
+      "output": "Terrible.",
+      "expected_label": "negative",
+      "predicted_label": null,
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "A06",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S06",
+      "input": "The meeting has been moved to 3 pm in room B.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:34+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9439,
+      "input_tokens": 37,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9439
+        }
+      ],
+      "output": "Neutral.",
+      "expected_label": "neutral",
+      "predicted_label": "neutral",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A07",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S07",
+      "input": "Great value for the price, I would happily buy it again.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:35+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9563,
+      "input_tokens": 37,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9563
+        }
+      ],
+      "output": "Positive.",
+      "expected_label": "positive",
+      "predicted_label": "positive",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A08",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S08",
+      "input": "The zipper broke the first time I used the bag. Very disappointed.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:36+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9292,
+      "input_tokens": 38,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9292
+        }
+      ],
+      "output": "Negative.",
+      "expected_label": "negative",
+      "predicted_label": "negative",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A09",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S09",
+      "input": "The book has 320 pages and is available in paperback.",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:37+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 0.9877,
+      "input_tokens": 36,
+      "output_tokens": 3,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 0.9877
+        }
+      ],
+      "output": "Neutral.",
+      "expected_label": "neutral",
+      "predicted_label": "neutral",
+      "sentiment_correct": true
+    },
+    {
+      "run_id": "A10",
+      "phase": "baseline",
+      "policy": "always_strong",
+      "task": "sentiment",
+      "input_id": "S10",
+      "input": "Customer service fixed my issue in five minutes, impressive!",
+      "selected_model": "ollama/llama3.1:8b",
+      "timestamp_utc": "2026-12-13T16:54:38+00:00",
+      "model_used": "ollama/llama3.1:8b",
+      "fallback_used": false,
+      "latency_s": 1.1005,
+      "input_tokens": 35,
+      "output_tokens": 4,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": true,
+          "latency_s": 1.1005
+        }
+      ],
+      "output": "Impressive.",
+      "expected_label": "positive",
+      "predicted_label": null,
+      "sentiment_correct": false
+    },
+    {
+      "run_id": "P01",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B01",
+      "input": "def avg(xs): return sum(xs) / len(xs)  # crashes on []",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:54:39+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 20.4607,
+      "input_tokens": 57,
+      "output_tokens": 356,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 20.4606
+        }
+      ],
+      "output": "The bug in this code is that it does not handle the case where `xs` is an empty list. In Python, when you try to divide by zero (i.e., when `len(xs)` is zero), a ZeroDivisionError is raised.\n\nHere's how you can fix the code:\n\n```python\ndef avg(xs):\n    \"\"\"\n    Calculate the average of a list of numbers.\n    \n    Args:\n        xs: A list of numbers.\n    \n    Returns:\n        The average of the numbers in the list. If the list is empty, returns None.\n    \"\"\"\n    if not xs:  # Check if the list is empty\n        return None\n    return sum(xs) / len(xs)\n```\n\nIn this fixed code:\n\n*   We added a check at the beginning of the function to see if `xs` is an empty list. If it is, we immediately return `None`.\n*   This prevents the ZeroDivisionError from being raised when trying to divide by zero.\n\nAlternatively, you could also raise a custom error or handle the case where `xs` is an empty list in a more explicit way:\n\n```python\ndef avg(xs):\n    \"\"\"\n    Calculate the average of a list of numbers.\n    \n    Args:\n        xs: A list of numbers.\n    \n    Returns:\n        The average of the numbers in the list. If the list is empty, raises ValueError.\n    \"\"\"\n    if not xs:\n        raise ValueError(\"Cannot calculate average of an empty list\")\n    return sum(xs) / len(xs)\n```\n\nIn this version, we raise a `ValueError` with a descriptive message when trying to calculate the average of an empty list. This makes it easier for users to understand what went wrong and how to fix it.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P02",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B02",
+      "input": "def last(items):\n    return items[len(items)]",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:54:59+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 15.6178,
+      "input_tokens": 50,
+      "output_tokens": 317,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 15.6178
+        }
+      ],
+      "output": "The bug in this code is that it's trying to access an index of the list `items` using `len(items)`, which will raise an `IndexError` if the list has less than 2 elements.\n\nHere's what happens:\n\n- When you call `last(items)`, Python tries to find the last element of the list. However, since there are only two elements in the list (at indices 0 and 1), it doesn't have enough information to determine which one is the \"last\" element.\n- As a result, when you try to access `len(items)`, Python raises an `IndexError` because `len()` expects at least one argument.\n\nTo fix this bug, you can add a simple check to ensure that there are at least two elements in the list before trying to access its last index. Here's how you can do it:\n\n```python\ndef last(items):\n    if len(items) < 2:\n        raise ValueError(\"List must have at least two elements\")\n    return items[-1]\n```\n\nIn this fixed version, we first check if the length of `items` is less than 2. If it is, we raise a `ValueError`. Otherwise, we use Python's indexing syntax (`items[-1]`) to access the last element of the list.\n\nAlternatively, you could also consider using slicing to get the last element in a more concise way:\n\n```python\ndef last(items):\n    return items[-1]\n```\n\nThis version is often considered more readable and efficient than the previous one.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P03",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B03",
+      "input": "def add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:55:15+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 15.2588,
+      "input_tokens": 57,
+      "output_tokens": 308,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 15.2588
+        }
+      ],
+      "output": "The bug in this code is that it does not handle the case where the `item` parameter is already present in the `bucket`. In this scenario, appending to the list will result in duplicate items being added.\n\nHere's a suggested fix:\n\n```python\ndef add_item(item, bucket=[]):\n    \"\"\"\n    Adds an item to the end of the given bucket.\n    \n    Args:\n        item: The item to be added to the bucket.\n        bucket (list): The current bucket. Defaults to an empty list.\n    \n    Returns:\n        list: The updated bucket with the new item.\n    \"\"\"\n    if item not in bucket:\n        bucket.append(item)\n    return bucket\n```\n\nIn this revised version, I've added a check to see if `item` is already present in the `bucket`. If it's not, then it's appended. This ensures that duplicate items are not added.\n\nAlternatively, you could also use the `in` operator to simplify the code:\n\n```python\ndef add_item(item, bucket=[]):\n    \"\"\"\n    Adds an item to the end of the given bucket.\n    \n    Args:\n        item: The item to be added to the bucket.\n        bucket (list): The current bucket. Defaults to an empty list.\n    \n    Returns:\n        list: The updated bucket with the new item.\n    \"\"\"\n    if item not in bucket:\n        bucket.append(item)\n    return bucket\n```\n\nThis version achieves the same result, but is a bit more concise and Pythonic.",
+      "expected_label": null,
+      "bug_identified": false,
+      "bug_fix_suggested": false
+    },
+    {
+      "run_id": "P04",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B04",
+      "input": "def is_admin(user):\n    if user.role = 'admin':\n        return True\n    return False",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:55:30+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 7.1274,
+      "input_tokens": 61,
+      "output_tokens": 144,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 7.1273
+        }
+      ],
+      "output": "The bug in this code is the single equals sign (=) instead of double equals sign (==). In Python, the single equals sign is used for assignment, not comparison. The correct operator for comparison is double equals sign.\n\nHere's the corrected code:\n\n```python\ndef is_admin(user):\n    if user.role == 'admin':\n        return True\n    return False\n```\n\nAlternatively, you can also use the `in` operator to check if a role is in the list of admin roles. This approach is more efficient and Pythonic:\n\n```python\ndef is_admin(user):\n    return 'admin' in user.role\n```\n\nThis code will correctly identify users who have the 'admin' role.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P05",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B05",
+      "input": "count = 0\nfor i in range(1, 10):\n    count += 1\nprint(count)  # expected to count 1..10",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:55:37+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 10.8094,
+      "input_tokens": 74,
+      "output_tokens": 218,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 10.8094
+        }
+      ],
+      "output": "The bug in this code is that it's trying to iterate over a range of numbers from 1 to 9 (inclusive), but the loop condition `i < 10` will cause it to stop at index 8, not 9. This means that when you print `count`, it will only count up to 8 and then stop.\n\nHere's the corrected code:\n\n```python\n# Initialize a variable to keep track of the count\ncount = 0\n\n# Iterate over a range of numbers from 1 to 10 (inclusive)\nfor i in range(1, 11):\n    # Increment the count for each iteration\n    count += 1\n    \nprint(count)  # expected to print 55\n```\n\nIn this corrected code, I've changed `range(1, 10)` to `range(1, 11)`, which will include both 9 and 10 in the range. This means that when you iterate over the range, it will count up to 10 (i.e., from 1 to 10).",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P06",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B06",
+      "input": "def read_config(path):\n    f = open(path)\n    return f.read()",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:55:48+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 17.9431,
+      "input_tokens": 56,
+      "output_tokens": 325,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 17.9431
+        }
+      ],
+      "output": "The bug in this code is that it does not handle any potential exceptions that may occur when trying to open or read the file. If the file does not exist, cannot be opened for reading, or if there is an issue with the file itself (e.g., permissions issues), the function will raise an exception.\n\nHere's a suggested fix:\n\n```python\ndef read_config(path):\n    \"\"\"\n    Reads the contents of a configuration file at the specified path.\n    \n    Args:\n        path (str): The path to the configuration file.\n    \n    Returns:\n        str: The contents of the configuration file, or None if an error occurs.\n    \"\"\"\n\n    try:\n        with open(path) as f:\n            return f.read()\n    except FileNotFoundError:\n        print(f\"Error: The file '{path}' was not found.\")\n        return None\n    except PermissionError:\n        print(f\"Error: You do not have permission to read the file at '{path}'.\")\n        return None\n    except Exception as e:\n        print(f\"An unexpected error occurred: {e}\")\n        return None\n```\n\nIn this fixed version, we use a `with` statement to ensure that the file is properly closed after it is no longer needed. We also catch specific exceptions (like `FileNotFoundError`, `PermissionError`) and provide informative error messages. Additionally, we include a general `Exception` handler to catch any other unexpected errors.\n\nNote: This code assumes that the configuration file is in the same directory as the script. If the file is located elsewhere, you'll need to specify the full path to it.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P07",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B07",
+      "input": "nums = [1, 2, 3, 4]\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)\nprint(nums)",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:56:06+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 14.0667,
+      "input_tokens": 77,
+      "output_tokens": 277,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 14.0666
+        }
+      ],
+      "output": "The bug in this code is that it removes all even numbers from the list `nums` because of the line `if n % 2 == 0:`. This condition checks whether a number is even or odd, and if it's even, it removes the number from the list.\n\nHowever, the intention behind this code seems to be to remove all even numbers from the list, not just the ones that are divisible by 2. To fix this bug, we need to modify the condition to check for even numbers in a different way.\n\nHere's the corrected code:\n\n```python\nnums = [1, 2, 3, 4]\nfor n in nums:\n    if n % 2 != 0:  # Changed from == to !=\n        nums.remove(n)\nprint(nums)\n```\n\nIn this corrected version, we're checking for even numbers by using the condition `n % 2 != 0`, which is true for all odd numbers. This way, only odd numbers will be removed from the list.\n\nAlternatively, you can use a more Pythonic approach with a list comprehension:\n\n```python\nnums = [1, 2, 3, 4]\nprint([num for num in nums if num % 2 != 0])\n```\n\nThis code creates a new list that includes only the odd numbers from the original list.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P08",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B08",
+      "input": "def total_price(price, qty):\n    return price + qty",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:56:20+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 13.2077,
+      "input_tokens": 53,
+      "output_tokens": 269,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 13.2077
+        }
+      ],
+      "output": "The bug in this code is that it does not handle cases where `price` or `qty` are negative numbers. If either of these values is provided, the function will still attempt to add them together, which can lead to incorrect results.\n\nFor example, if you call `total_price(10, -2)`, the function will return `-12`. This could be a bug in the code because it does not make sense for prices and quantities to have negative values.\n\nHere's an updated version of the function that handles these cases:\n\n```python\ndef total_price(price, qty):\n    \"\"\"\n    Calculate the total price by adding the given quantity to the price.\n    \n    Args:\n        price (float): The base price.\n        qty (int or float): The quantity to be added.\n    \n    Returns:\n        float: The total price.\n    \"\"\"\n    if not isinstance(price, (int, float)) or not isinstance(qty, int):\n        raise TypeError(\"Price and quantity must be numbers.\")\n    return price + qty\n```\n\nIn this updated version, I've added a check to ensure that both `price` and `qty` are instances of either `int` or `float`. If they're not, the function raises a `TypeError`. This prevents incorrect results from being returned when negative values are provided.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": false
+    },
+    {
+      "run_id": "P09",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B09",
+      "input": "def find_user(users, name):\n    for u in users:\n        if u['name'] == name:\n            return u\n    return users[0]",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:56:33+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 16.6525,
+      "input_tokens": 72,
+      "output_tokens": 338,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 16.6525
+        }
+      ],
+      "output": "The bug in this code is that it returns the first user it finds with the given name. If there are multiple users with the same name, it will only return one of them.\n\nHere's a suggested fix:\n\n```python\ndef find_user(users, name):\n    \"\"\"\n    Finds a user by their name in a list of users.\n\n    Args:\n        users (list): A list of dictionaries where each dictionary represents a user.\n        name (str): The name of the user to find.\n\n    Returns:\n        dict: The user with the given name if found, otherwise None.\n    \"\"\"\n    for u in users:\n        if u['name'] == name:\n            return u\n    # If no user is found, return None\n    return None\n```\n\nIn this fixed version, we check if `u` is equal to `name` before returning it. This ensures that only one user with the given name is returned.\n\nHowever, a more Pythonic way to write this function would be:\n\n```python\ndef find_user(users, name):\n    \"\"\"\n    Finds a user by their name in a list of users.\n\n    Args:\n        users (list): A list of dictionaries where each dictionary represents a user.\n        name (str): The name of the user to find.\n\n    Returns:\n        dict: The user with the given name if found, otherwise None.\n    \"\"\"\n    return next((u for u in users if u['name'] == name), None)\n```\n\nThis version uses a generator expression to iterate over the list of users and returns the first one that matches the given name. If no match is found, it returns `None`.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    },
+    {
+      "run_id": "P10",
+      "phase": "probe",
+      "policy": "direct",
+      "task": "bug-explanation",
+      "input_id": "B10",
+      "input": "def fib(n):\n    return fib(n - 1) + fib(n - 2)",
+      "selected_model": "ollama/llama3.2:1b",
+      "timestamp_utc": "2026-12-13T16:56:50+00:00",
+      "model_used": "ollama/llama3.2:1b",
+      "fallback_used": false,
+      "latency_s": 16.0074,
+      "input_tokens": 59,
+      "output_tokens": 291,
+      "cost_usd": 0.0,
+      "cost_source": "local (no API fee)",
+      "success": true,
+      "error": "",
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:1b",
+          "ok": true,
+          "latency_s": 16.007
+        }
+      ],
+      "output": "The bug in this code is that it's trying to calculate the Fibonacci sequence using recursion, but it doesn't handle the base cases correctly. \n\nIn the Fibonacci sequence, the first two numbers are 0 and 1. However, the function `fib` calls itself with `n - 1` and `n - 2`, which means it will try to calculate the third number in the sequence (which is 1) before calculating the second number (which is 0). This results in incorrect calculations.\n\nHere's a corrected version of the code:\n\n```python\ndef fib(n):\n    if n <= 1:\n        return n\n    else:\n        return fib(n - 1) + fib(n - 2)\n```\n\nIn this corrected version, we added a simple base case to handle the first two numbers in the sequence. If `n` is less than or equal to 1, we simply return `n`, because these are the first two numbers in the Fibonacci sequence.\n\nAlternatively, you can use an iterative approach instead of recursion:\n\n```python\ndef fib(n):\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```\n\nThis iterative approach avoids the potential stack overflow issue that can occur with recursive functions.",
+      "expected_label": null,
+      "bug_identified": true,
+      "bug_fix_suggested": true
+    }
+  ]
+}
