@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.1.1, pluggy-1.7.0 -- /Users/zuhalcolak/.gemini/antigravity/scratch/venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/zuhalcolak/.gemini/antigravity/scratch/week10-llm-gateway
+plugins: platformdirs-4.14.5, anyio-4.15.1
+collecting ... collected 8 items
+
+test_gateway.py::test_resolve_model_for_task PASSED                      [ 12%]
+test_gateway.py::test_route_sends_easy_and_hard_to_distinct_models PASSED [ 25%]
+test_gateway.py::test_fallback_on_primary_error PASSED                   [ 37%]
+test_gateway.py::test_fallback_on_timeout PASSED                         [ 50%]
+test_gateway.py::test_loop_guard_prevents_infinite_retry_when_primary_equals_fallback PASSED [ 62%]
+test_gateway.py::test_double_failure_raises_after_single_fallback PASSED [ 75%]
+test_gateway.py::test_cost_calculation_local_vs_hosted PASSED            [ 87%]
+test_gateway.py::test_task_helper_functions PASSED                       [100%]
+
+============================== 8 passed in 1.54s ===============================
