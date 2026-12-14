@@ -1,0 +1,26 @@
+
+===== QWEN_WITH_REASONING_BUDGET =====
+Model: ollama/qwen3:4b
+Latency: 8.446
+Finish reason: stop
+Content: 'positive'
+Usage: Usage(completion_tokens=99, prompt_tokens=33, total_tokens=132, completion_tokens_details=None, prompt_tokens_details=None)
+RESULT: PASS
+
+===== LLAMA_SENTIMENT =====
+Model: ollama/llama3.1:8b
+Latency: 4.261
+Finish reason: stop
+Content: 'Positive'
+Usage: Usage(completion_tokens=2, prompt_tokens=33, total_tokens=35, completion_tokens_details=None, prompt_tokens_details=None)
+RESULT: PASS
+
+===== GEMINI_3_8_MINIMAL =====
+Model: gemini/gemini-3.8-flash
+Latency: 35.33
+Finish reason: stop
+Content: '### Why Dividing by Zero Raises an Exception in Python\n\nIn Python, attempting to divide any number by zero raises a **`ZeroDivisionError`**. This happens for two main reasons:\n\n1. **Mathematical Impossibility:** \n   In mathematics, division by zero is **undefined**. Division is essentially the inverse of multiplication: if $\\frac{a}{b} = c$, then $b \\times c = a$. \n   * If $a$ is non-zero (e.g., $5 / 0 = c$), there is no number $c$ that can satisfy $0 \\times c = 5$.\n   * If $a$ is zero ($0 / 0 = c$), *any* number would satisfy $0 \\times c = 0$, making it indeterminate.\n\n2. **Python\'s Philosophy (Fail Loudly):** \n   Some programming languages (like JavaScript) return `Infinity` or `NaN` when dividing by zero. Python follows the principle: *"Errors should never pass silently"* (from the *Zen of Python*). Instead of returning a misleading value that could cause silent, hard-to-debug logic errors later in your program, Python stops execution immediately and forces you to handle the edge case explicitly.\n\n---\n\n### How to Fix It\n\nThe best fix depends on what you want your program to do when a divisor is zero (e.g., return a default value, log a warning, or prompt the user again).\n\nHere are the standard approaches:\n\n#### 1. Use Exception Handling (`try...except`) — *Most Pythonic*\nThis is the standard, "Easier to Ask for Forgiveness than Permission" (EAFP) approach in Python. It allows the operation to run normally, catching the error only if it happens.\n\n```python\ndef safe_divide(numerator, denominator):\n    try:\n        return numerator / denominator\n    except ZeroDivisionError:\n        print("Warning: Attempted to divide by zero.")\n        return 0  # Or return None, float(\'nan\'), etc.\n\nprint(safe_divide(10, 2))  # Output: 5.0\nprint(safe_divide(10, 0))  # Output: 0\n```\n\n#### 2. Check the Divisor First (`if...else`)\nIf you prefer defensive programming ("Look Before You Leap"), you can explicitly validate the input before doing the math:\n\n```python\ndef safe_divide(numerator, denominator):\n    if denominator == 0:\n        return None  # Or handle the case appropriately\n    return numerator / denominator\n\nprint(safe_divide(10, 0))  # Output: None\n```\n\n#### 3. Compact Inline Fallback (Ternary Operator)\nIf you need a quick, one-line fallback inside a list comprehension or simple calculation:\n\n```python\na = 10\nb = 0\n\n# Returns 0 if b is 0, otherwise computes a / b\nresult = (a / b) if b != 0 else 0\nprint(result)  # Output: 0\n```\n\n---\n\n### Note for Data Science (NumPy / Pandas)\nIf you are working with large arrays of data using **NumPy** or **Pandas**, division by zero doesn\'t raise an exception by default. Instead, it issues a `RuntimeWarning` and returns `inf` (infinity) or `nan` (Not a Number):\n\n```python\nimport numpy as np\n\n# Does not raise an error, returns inf\nprint(np.array([10.0]) / 0.0)  # Output: [inf]\n```'
+Usage: Usage(completion_tokens=1481, prompt_tokens=16, total_tokens=1497, completion_tokens_details=CompletionTokensDetailsWrapper(accepted_prediction_tokens=None, audio_tokens=None, reasoning_tokens=698, rejected_prediction_tokens=None, text_tokens=783, image_tokens=None, video_tokens=None), prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=None, cached_tokens=None, image_tokens=None, text_tokens=16, video_tokens=None, initial_prompt_tokens=None), cache_read_input_tokens=None, cache_creation_input_tokens=None)
+RESULT: PASS
+
+Skipping alternative Gemini model: primary works.

@@ -1,0 +1,23 @@
+
+===== EASY ROUTE =====
+RESULT: FAIL
+Gateway failed after 1 attempt(s); last error: ValueError
+
+===== HARD ROUTE =====
+RESULT: FAIL
+Gateway failed after 1 attempt(s); last error: UnsupportedParamsError
+
+===== LIVE FALLBACK =====
+{
+  "requested_model": "ollama/week10-nonexistent-model",
+  "actual_model": "ollama/llama3.1:8b",
+  "content": "negative",
+  "latency_seconds": 8.4095,
+  "prompt_tokens": 50,
+  "completion_tokens": 2,
+  "total_tokens": 52,
+  "fallback_used": true,
+  "attempts": 2,
+  "primary_error": "NotFoundError"
+}
+RESULT: PASS

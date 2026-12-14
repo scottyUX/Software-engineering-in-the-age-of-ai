@@ -1,22 +1,63 @@
-# Starter — LLM Gateway & Routing
+# Week 10 — LLM Gateway & Routing
 
-A skeleton with two LLM tasks (easy: sentiment, hard: bug-explanation) routed through one
-`call_model` choke point via **LiteLLM**. You fill in the routing and fallback.
+A task-aware LiteLLM gateway with local and hosted models,
+bounded fallback, request metrics and reproducible benchmarks.
+
+## Models
+
+- Easy: ollama/qwen3:4b
+- Hard: gemini/gemini-3.8-flash
+- Fallback: ollama/llama3.1:8b
 
 ## Setup
-```bash
-pip install -r requirements.txt
-# set the keys your providers need, e.g.:
-export OPENAI_API_KEY=...
-python gateway_app.py
-```
-Tip: point `EASY_MODEL` at a local **Ollama** model (`ollama/llama3.1:8b`) to keep the
-easy task's cost at $0.
 
-## Your job (in `gateway_app.py`)
-- `route()` — send the easy task to `EASY_MODEL`, the hard task to `HARD_MODEL`.
-- `call_model()` — fall back to `FALLBACK_MODEL` on error/timeout (guard against loops).
-- Measure latency + cost across 10 inputs per task and recommend a routing policy.
+Python 3.12 was used for the recorded experiment.
 
-## Files
-- `gateway_app.py` — the skeleton (two tasks + routing TODOs)
+    python -m venv .venv
+
+Activate the virtual environment for your operating system.
+
+    pip install -r requirements.txt
+    ollama pull qwen3:4b
+    ollama pull llama3.1:8b
+
+Ensure Ollama is running locally.
+
+Copy `.env.example` to `.env` and configure a Gemini API key
+privately. Never commit the populated `.env` file.
+
+Use an eligible free-tier project if avoiding API charges.
+Verify provider quotas before running the benchmark.
+
+## Run
+
+    python gateway_app.py
+
+## Automated tests
+
+    python -m unittest test_gateway -v
+
+Tests mock provider calls and consume no API quota.
+
+## Benchmark
+
+    python benchmark.py
+
+The benchmark attempts 20 routed requests and 10 additional
+hosted sentiment requests for comparison.
+
+Existing benchmark results are protected against accidental
+replacement. Archive them before starting another experiment.
+
+## Offline analysis
+
+    python analyze_results.py
+
+This regenerates the analysis and writeup without API requests.
+
+## Evidence and findings
+
+See [writeup.md](../writeup.md) for methodology, results,
+quality assessment, projected savings and limitations.
+
+Raw measurements and derived analysis are stored in `evidence/`.

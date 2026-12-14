@@ -1,0 +1,47 @@
+===== BENCHMARK CONFIGURATION =====
+Easy: ollama/qwen3:4b
+Hard: gemini/gemini-3.8-flash
+Fallback: ollama/llama3.1:8b
+Timeout: 120.0
+
+===== 10 ROUTED SENTIMENT REQUESTS =====
+routed     S01 success  model=ollama/qwen3:4b latency=7.618s tokens=106 fallback=False quality=True
+routed     S02 success  model=ollama/qwen3:4b latency=0.898s tokens=117 fallback=False quality=True
+routed     S03 success  model=ollama/qwen3:4b latency=1.282s tokens=147 fallback=False quality=True
+routed     S04 success  model=ollama/qwen3:4b latency=1.358s tokens=155 fallback=False quality=True
+routed     S05 success  model=ollama/qwen3:4b latency=1.602s tokens=175 fallback=False quality=True
+routed     S06 success  model=ollama/qwen3:4b latency=1.140s tokens=140 fallback=False quality=True
+routed     S07 success  model=ollama/qwen3:4b latency=1.184s tokens=143 fallback=False quality=True
+routed     S08 success  model=ollama/qwen3:4b latency=1.226s tokens=146 fallback=False quality=True
+routed     S09 success  model=ollama/qwen3:4b latency=0.915s tokens=120 fallback=False quality=True
+routed     S10 success  model=ollama/qwen3:4b latency=2.896s tokens=274 fallback=False quality=True
+
+===== 10 ROUTED BUG REQUESTS =====
+routed     B01 success  model=ollama/llama3.1:8b latency=49.366s tokens=249 fallback=True quality=None
+routed     B02 success  model=ollama/llama3.1:8b latency=38.915s tokens=278 fallback=True quality=None
+routed     B03 success  model=ollama/llama3.1:8b latency=8.769s tokens=247 fallback=True quality=None
+routed     B04 success  model=ollama/llama3.1:8b latency=11.046s tokens=226 fallback=True quality=None
+routed     B05 success  model=ollama/llama3.1:8b latency=28.582s tokens=254 fallback=True quality=None
+routed     B06 success  model=ollama/llama3.1:8b latency=8.306s tokens=289 fallback=True quality=None
+routed     B07 success  model=ollama/llama3.1:8b latency=89.291s tokens=279 fallback=True quality=None
+routed     B08 success  model=ollama/llama3.1:8b latency=102.644s tokens=305 fallback=True quality=None
+routed     B09 success  model=ollama/llama3.1:8b latency=125.938s tokens=245 fallback=True quality=None
+routed     B10 success  model=gemini/gemini-3.8-flash latency=49.986s tokens=913 fallback=False quality=None
+
+===== 10 ALWAYS-STRONG BASELINE REQUESTS =====
+baseline   S01 success  model=gemini/gemini-3.8-flash latency=40.218s tokens=170 fallback=False quality=True
+baseline   S02 success  model=gemini/gemini-3.8-flash latency=51.688s tokens=165 fallback=False quality=True
+baseline   S03 success  model=gemini/gemini-3.8-flash latency=84.108s tokens=184 fallback=False quality=True
+baseline   S04 success  model=gemini/gemini-3.8-flash latency=46.999s tokens=187 fallback=False quality=True
+baseline   S05 success  model=gemini/gemini-3.8-flash latency=11.241s tokens=178 fallback=False quality=True
+baseline   S06 success  model=gemini/gemini-3.8-flash latency=57.894s tokens=177 fallback=False quality=True
+baseline   S07 success  model=gemini/gemini-3.8-flash latency=88.933s tokens=163 fallback=False quality=True
+baseline   S08 failed   model=NONE latency=120.101s tokens=None fallback=None quality=None
+baseline   S09 success  model=gemini/gemini-3.8-flash latency=71.744s tokens=183 fallback=False quality=True
+baseline   S10 failed   model=NONE latency=0.201s tokens=None fallback=None quality=None
+
+===== BENCHMARK COMPLETED =====
+Total attempted: 30
+Successful: 28
+Fallbacks: 9
+Evidence: evidence\benchmark_results.jsonl

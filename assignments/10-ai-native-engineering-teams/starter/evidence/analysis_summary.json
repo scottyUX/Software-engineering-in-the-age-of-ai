@@ -1,0 +1,57 @@
+{
+  "groups": {
+    "Routed sentiment": {
+      "attempted": 10,
+      "successful": 10,
+      "fallbacks": 0,
+      "mean_latency": 2.01182,
+      "median_latency": 1.2539,
+      "min_latency": 0.8976,
+      "max_latency": 7.6176,
+      "successful_mean_latency": 2.01182,
+      "observed_paid_cost_usd": 0.0,
+      "unknown_full_cost_requests": 0
+    },
+    "Routed bugs": {
+      "attempted": 10,
+      "successful": 10,
+      "fallbacks": 9,
+      "mean_latency": 51.284530000000004,
+      "median_latency": 44.14065,
+      "min_latency": 8.3064,
+      "max_latency": 125.9381,
+      "successful_mean_latency": 51.284530000000004,
+      "observed_paid_cost_usd": 0.00325875,
+      "unknown_full_cost_requests": 9
+    },
+    "Strong sentiment baseline": {
+      "attempted": 10,
+      "successful": 8,
+      "fallbacks": 0,
+      "mean_latency": 57.312599999999996,
+      "median_latency": 54.791,
+      "min_latency": 0.2006,
+      "max_latency": 120.1014,
+      "successful_mean_latency": 56.603,
+      "observed_paid_cost_usd": 0.00425325,
+      "unknown_full_cost_requests": 2
+    }
+  },
+  "errors": {
+    "ServiceUnavailableError": 8,
+    "Timeout": 2,
+    "RateLimitError": 1
+  },
+  "bug_quality_score": 25,
+  "bug_quality_max": 30,
+  "projection": {
+    "easy_cloud_cost_per_request": 0.00053165625,
+    "hard_cloud_cost_per_request": 0.00325875,
+    "easy_sample_size": 8,
+    "hard_sample_size": 1,
+    "always_strong_20_requests_usd": 0.0379040625,
+    "task_aware_20_requests_usd": 0.0325875,
+    "projected_savings_usd": 0.005316562500000004,
+    "projected_savings_percent": 14.026365907348332
+  }
+}

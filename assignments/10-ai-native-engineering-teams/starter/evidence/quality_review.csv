@@ -1,0 +1,11 @@
+id,root_cause,consequence,fix,score,review_notes
+B01,1,1,0,2,statistics.mean raises StatisticsError on empty input.
+B02,1,1,1,3,Correct None-based fix; minor contradictory wording.
+B03,1,0,1,2,"Final value is 2, not 3."
+B04,1,0,1,2,Removal skips elements; repeated processing claim is inaccurate.
+B05,1,1,1,3,Correct off-by-one diagnosis and fix.
+B06,1,1,1,3,Correct lost-update diagnosis and shared lock.
+B07,1,1,1,3,Correct diagnosis of swallowed errors.
+B08,1,1,1,3,Correct sorted() replacement.
+B09,1,1,1,3,Correct shallow-copy diagnosis and deepcopy fix.
+B10,1,0,0,1,Substring matching does not enforce exact admin identity.

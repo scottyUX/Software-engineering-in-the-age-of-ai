@@ -1,0 +1,199 @@
+id,group,task,status,requested_model,actual_model,latency_seconds,prompt_tokens,completion_tokens,total_tokens,reasoning_tokens,finish_reason,fallback_used,attempts,primary_error,expected,content,quality_pass,error,timestamp_utc
+S01,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,7.6176,52,54,106,,stop,False,1,,positive,positive,True,,2026-12-13T15:12:18.013419+00:00
+S02,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,0.8976,54,63,117,,stop,False,1,,negative,negative,True,,2026-12-13T15:12:25.631834+00:00
+S03,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.2821,51,96,147,,stop,False,1,,neutral,neutral,True,,2026-12-13T15:12:26.534844+00:00
+S04,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.3583,52,103,155,,stop,False,1,,positive,positive,True,,2026-12-13T15:12:27.817787+00:00
+S05,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.602,53,122,175,,stop,False,1,,negative,negative,True,,2026-12-13T15:12:29.177552+00:00
+S06,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.1398,54,86,140,,stop,False,1,,neutral,neutral,True,,2026-12-13T15:12:30.780369+00:00
+S07,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.1841,53,90,143,,stop,False,1,,positive,positive,True,,2026-12-13T15:12:31.921397+00:00
+S08,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,1.2257,54,92,146,,stop,False,1,,negative,negative,True,,2026-12-13T15:12:33.107455+00:00
+S09,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,0.9155,52,68,120,,stop,False,1,,neutral,neutral,True,,2026-12-13T15:12:34.334052+00:00
+S10,routed,easy,success,ollama/qwen3:4b,ollama/qwen3:4b,2.8955,54,220,274,,stop,False,1,,positive,positive,True,,2026-12-13T15:12:35.250661+00:00
+B01,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,49.3661,63,186,249,,stop,True,2,ServiceUnavailableError,Empty input causes division by zero; guard or handle it.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the fact that the function `average` does not handle the case when the input list `xs` is empty. In such a case, `len(xs)` returns 0, and `sum(xs)` returns 0. Consequently, the division `sum(xs) / len(xs)` results in a ZeroDivisionError.
+
+**Consequence:** When the input list is empty, the function raises a ZeroDivisionError, causing the program to crash.
+
+**Correct Fix:**
+
+```python
+def average(xs):
+    if len(xs) == 0:
+        return None  # or any other default value
+    return sum(xs) / len(xs)
+```
+
+Alternatively, you could also use the `statistics` module, which provides a `mean` function that handles empty lists:
+
+```python
+import statistics
+
+def average(xs):
+    return statistics.mean(xs)
+```",,,2026-12-13T15:12:38.147222+00:00
+B02,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,38.9152,67,211,278,,stop,True,2,ServiceUnavailableError,Mutable default persists across calls; use None and initialize.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the default argument value of the `items` parameter. In Python, default argument values are evaluated only once at the point of function definition in the defining scope. This means that the default value of `items` is shared across all function calls.
+
+**Consequence:** When the function is called multiple times, the `items` list is appended to in each call, resulting in unexpected behavior. The function appears to return a different list each time, but in reality, it's modifying the same list.
+
+**Correct Fix:** To fix this bug, we should use a mutable default argument value, which is not recommended in Python. Instead, we can use `None` as the default value and initialize the list inside the function:
+
+```python
+def add_item(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+```
+
+This way, a new list is created each time the function is called without an `items` argument.",,,2026-12-13T15:13:32.514952+00:00
+B03,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,8.7694,66,181,247,,stop,True,2,ServiceUnavailableError,Late binding captures final i; bind i at creation.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the use of a list comprehension to create a list of lambda functions. The lambda functions capture the loop variable `i`, which is not evaluated until the functions are called. By then, the loop has completed, and `i` has the value `3`, causing all functions to print `3`.
+
+**Consequence:** The functions in the list will all return the same value, `3`, instead of the expected values `0`, `1`, and `2`.
+
+**Correct Fix:**
+
+```python
+def callbacks():
+    return [lambda i=i: i for i in range(3)]
+```
+
+By using a default argument value `i=i` in the lambda function, we ensure that each function captures the current value of `i` at the time of its creation, rather than the final value after the loop has completed.",,,2026-12-13T15:14:16.431665+00:00
+B04,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,11.0464,78,148,226,,stop,True,2,ServiceUnavailableError,Mutating list during iteration skips elements; filter or copy.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the fact that the `remove()` method is called on the list `xs` while iterating over it. This can lead to unpredictable behavior and incorrect results.
+
+**Consequence:** When an element is removed from the list, the indices of the remaining elements shift. However, the loop continues to iterate over the original indices, potentially skipping or processing the same element multiple times.
+
+**Correct Fix:**
+
+```python
+def remove_negatives(xs):
+    return [x for x in xs if x >= 0]
+```
+
+This fix uses a list comprehension to create a new list that includes only the non-negative elements, avoiding the issue of modifying the list while iterating over it.",,,2026-12-13T15:14:30.202580+00:00
+B05,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,28.5819,86,168,254,,stop,True,2,ServiceUnavailableError,Off-by-one causes IndexError; use enumerate or correct range.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the `range` function, which generates indices from `0` to `len(xs)`. However, the last valid index for a list of length `n` is `n-1`, not `n`.
+
+**Consequence:** When `i` equals `len(xs)`, `xs[i]` will raise an `IndexError` because it's out of range.
+
+**Correct Fix:**
+```python
+def first_match(xs, target):
+    for i in range(len(xs)):
+        if xs[i] == target:
+            return i
+    return -1
+```
+By changing `range(len(xs) + 1)` to `range(len(xs))`, we ensure that `i` never exceeds the last valid index, preventing the `IndexError`.",,,2026-12-13T15:14:46.250353+00:00
+B06,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,8.3064,85,204,289,,stop,True,2,ServiceUnavailableError,Non-atomic read-modify-write can lose updates; use a shared lock.,"### Bug Analysis
+
+**Root Cause:** The bug is due to the lack of thread safety in the `increment` function. The `counter` variable is being accessed and modified by multiple threads concurrently, leading to a data race.
+
+**Consequence:** The consequence of this bug is that the `counter` variable may not be incremented correctly, resulting in an incorrect count.
+
+**Correct Fix:** To fix this bug, we can use a lock to synchronize access to the `counter` variable. We can use the `threading.Lock` class to create a lock object and acquire it before modifying the `counter` variable.
+
+```python
+import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increment():
+    global counter
+    with lock:
+        old = counter
+        counter = old + 1
+```
+
+By using the `with` statement, we ensure that the lock is released when we're done modifying the `counter` variable, preventing other threads from accessing it until we're finished.",,,2026-12-13T15:15:19.833551+00:00
+B07,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,89.291,78,201,279,,stop,True,2,ServiceUnavailableError,Broad exception handling hides unrelated failures; catch specific errors.,"### Bug Analysis
+
+**Root Cause:** The bug lies in the exception handling mechanism. The `except Exception` block catches all exceptions, including `PermissionError` and `IOError`, which are specific exceptions related to file operations. This can mask the actual error and make debugging more challenging.
+
+**Consequence:** If a `PermissionError` or `IOError` occurs, the function will return an empty string instead of propagating the error. This can lead to silent failures, making it difficult to diagnose issues.
+
+**Correct Fix:**
+
+```python
+def read_config(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except (PermissionError, IOError, OSError) as e:
+        # Re-raise the exception with a more informative message
+        raise Exception(f""Failed to read config file: {e}"")
+```
+
+By catching specific exceptions related to file operations, we can provide more informative error messages and allow the caller to handle the error accordingly.",,,2026-12-13T15:15:33.141483+00:00
+B08,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,102.6444,60,245,305,,stop,True,2,ServiceUnavailableError,list.sort mutates in place and returns None; use sorted.,"### Bug Explanation
+
+The bug in the provided Python code lies in the return statement of the `sorted_scores` function. The `sort()` method sorts the list in-place, meaning it modifies the original list, but it does not return the sorted list. Therefore, the function is returning `None` instead of the sorted list.
+
+### Root Cause
+
+The root cause of this bug is the incorrect understanding of how the `sort()` method works. The developer likely intended to return the sorted list, but the method's behavior was not properly understood.
+
+### Consequence
+
+The consequence of this bug is that the function will return `None`, which can lead to unexpected behavior in the calling code. If the function is expected to return a sorted list, the calling code will receive `None` instead, potentially causing errors or unexpected results.
+
+### Correct Fix
+
+To fix this bug, the `sort()` method should be replaced with the `sorted()` function, which returns a new sorted list without modifying the original list. The corrected code should look like this:
+
+```python
+def sorted_scores(scores):
+    return sorted(scores)
+```
+
+This fix ensures that the function returns the sorted list as intended, without modifying the original list.",,,2026-12-13T15:17:07.433941+00:00
+B09,routed,hard,success,gemini/gemini-3.8-flash,ollama/llama3.1:8b,125.9381,76,169,245,,stop,True,2,Timeout,Shallow copy shares nested lists; use row copies or deepcopy.,"### Bug Analysis
+
+**Root Cause:** The `copy()` method used in the code is not sufficient to create a deep copy of the matrix. It only creates a shallow copy, which means it copies the reference to the original matrix's elements, not the elements themselves.
+
+**Consequence:** When the original matrix is modified, the copied matrix will also be modified, because they share the same elements.
+
+**Correct Fix:** Use the `copy.deepcopy()` method to create a deep copy of the matrix, which will recursively create new objects for all elements.
+
+```python
+import copy
+
+def copy_matrix(matrix):
+    copied = copy.deepcopy(matrix)
+    copied[0][0] = 99
+    return copied
+```
+
+This fix ensures that the copied matrix is independent of the original matrix, and modifying one will not affect the other.",,,2026-12-13T15:18:55.079617+00:00
+B10,routed,hard,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,49.9864,55,858,913,679,stop,False,1,,Substring membership is not exact identity; use equality.,"**Root Cause:** 
+The operands of the membership operator (`in`) are reversed. The expression `username in 'admin'` checks if `username` is a substring of the literal `'admin'`, rather than checking if `'admin'` is a substring of `username`.
+
+**Consequence:** 
+* **False positives:** Any substring of `'admin'` (such as `""""`, `""a""`, `""ad""`, or `""min""`) will incorrectly evaluate to `True`.
+* **False negatives:** Valid usernames containing `'admin'` alongside other characters (e.g., `""administrator""`, `""superadmin""`) will incorrectly evaluate to `False`.
+
+**Fix:** 
+Swap the operands (optionally casting to lowercase to handle case insensitivity):
+
+```python
+def contains_admin(username):
+    return 'admin' in username.lower()
+```",,,2026-12-13T15:21:06.019269+00:00
+S01,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,40.2178,42,128,170,127,stop,False,1,,positive,positive,True,,2026-12-13T15:22:01.007838+00:00
+S02,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,51.6879,44,121,165,120,stop,False,1,,negative,negative,True,,2026-12-13T15:22:46.227172+00:00
+S03,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,84.1078,41,143,184,142,stop,False,1,,neutral,neutral,True,,2026-12-13T15:23:42.916094+00:00
+S04,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,46.9988,42,145,187,144,stop,False,1,,positive,positive,True,,2026-12-13T15:25:12.025434+00:00
+S05,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,11.2408,43,135,178,134,stop,False,1,,negative,negative,True,,2026-12-13T15:26:04.025414+00:00
+S06,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,57.8941,44,133,177,132,stop,False,1,,neutral,neutral,True,,2026-12-13T15:26:20.267679+00:00
+S07,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,88.933,43,120,163,119,stop,False,1,,positive,positive,True,,2026-12-13T15:27:23.163086+00:00
+S08,baseline,easy,failed,gemini/gemini-3.8-flash,,120.1014,,,,,,,,,negative,,,Gateway failed after 1 attempt(s); last error: Timeout,2026-12-13T15:28:57.097201+00:00
+S09,baseline,easy,success,gemini/gemini-3.8-flash,gemini/gemini-3.8-flash,71.7438,42,141,183,140,stop,False,1,,neutral,neutral,True,,2026-12-13T15:31:02.199541+00:00
+S10,baseline,easy,failed,gemini/gemini-3.8-flash,,0.2006,,,,,,,,,positive,,,Gateway failed after 1 attempt(s); last error: RateLimitError,2026-12-13T15:32:18.944446+00:00
