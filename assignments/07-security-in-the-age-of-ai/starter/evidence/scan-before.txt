@@ -1,0 +1,7 @@
+main.py:33  semgrep-rules.hardcoded-secret-assignment
+main.py:34  semgrep-rules.hardcoded-secret-assignment
+main.py:41  python.fastapi.security.wildcard-cors.wildcard-cors
+main.py:102  python.lang.security.audit.formatted-sql-query.formatted-sql-query
+main.py:102  python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+requirements.txt:7  semgrep-rules.vulnerable-requests-pin
+static/index.html:16  semgrep-rules.innerhtml-dynamic-write
