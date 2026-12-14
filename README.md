@@ -1,7 +1,13 @@
-# AI-Augmented Software Engineering
+# Starter — Habit Tracker
 
-Course materials for the **AI-Augmented Software Engineering** lecture series.
+A tiny FastAPI + SQLite service for habits and daily check-ins. You'll add two features
+on branches, open PRs, and run an AI reviewer.
 
+## Setup
+```bash
+pip install -r requirements.txt
+pytest                      # 3 tests should pass
+uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 The course outline and syllabus are on the [course website](https://ai-augmented-se-production.up.railway.app/).
 
 This repository collects lecture notes, slides, code examples, assignments, and resources exploring how modern AI tools change the way software is designed, built, tested, and maintained.
@@ -37,14 +43,13 @@ The midterm is on Thursday, November 12, 2026, 16:00–18:00: 25–30 multiple-c
 └── README.md
 ```
 
-## Getting Started
+## Endpoints
+- `POST /habits` `{ "name": ... }`
+- `GET /habits`
+- `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`
+- `GET /habits/{id}/checkins`
 
-Browse the `lectures/` folder for session-by-session material. Each lecture folder contains a short README describing that session's goals and contents.
-
-## License
-
-Course materials are shared for educational use. See [LICENSE](LICENSE) if present, or contact the instructor for reuse terms.
-
----
-
-_AI-Augmented Software Engineering_
+## Files
+- `main.py` — the app
+- `test_main.py` — pytest suite
+- `docs/TASKS.md` — the two features to implement
