@@ -1,0 +1,15 @@
+Capacity probe against the Bolt-generated backend (version 1), run 2026-11-29
+using only the public anon key that ships in the frontend.
+
+Setup: event "BUGTEST capacity 1", capacity = 1, starts_at = 2020-01-01 (in the past)
+
+step                                   result
+create past-dated event cap=1          201 Created   <- past date accepted
+A  submit_rsvp yes                     200 OK
+B  submit_rsvp yes                     400 "Event is full"   <- correct
+C  submit_rsvp no                      200 OK
+C  submit_rsvp yes (switch no->yes)    200 true      <- BUG: capacity skipped on update path
+D  POST /rest/v1/rsvps status=yes      201 Created   <- BUG: RLS lets anon bypass submit_rsvp
+yes RSVPs vs capacity 1                3             <- capacity violated (3 / 1)
+anon GET rsvps (emails)                a@x.com,c@x.com,d@x.com  <- every attendee email is public
+PATCH capacity = 0                     400 (DB CHECK works)
