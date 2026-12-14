@@ -28,6 +28,12 @@ cd starter && pip install -r requirements.txt
 python server.py   # runs over STDIO
 ```
 
+The server uses standard input and output, so a quiet terminal after
+`python server.py` is expected. To verify the connection, configure your MCP
+client to launch the server with the absolute path to the Python interpreter
+where you installed the requirements and the absolute path to `server.py` as its
+argument. Then call `search_countries` with `{"query": "Iceland"}` from the client.
+
 ## What to do
 1. **Study** the provided `search_countries` tool: input validation, the data fetch,
    error handling, and the model-friendly return shape.
