@@ -1,0 +1,32 @@
+case_id,route_group,task,requested_model,model_used,used_fallback,latency_s,prompt_tokens,completion_tokens,total_tokens,actual_cost_usd,hosted_equivalent_cost_usd,quality_ok,expected
+E01,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.09854708300008497,67,2,69,0.0,1.1249999999999999e-05,True,positive
+E02,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03632716599986452,69,2,71,0.0,1.155e-05,True,negative
+E03,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03482320799957961,67,2,69,0.0,1.1249999999999999e-05,True,neutral
+E04,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03447475000029954,68,2,70,0.0,1.14e-05,True,positive
+E05,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03504308300034609,67,2,69,0.0,1.1249999999999999e-05,True,negative
+E06,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03544258300007641,73,2,75,0.0,1.2149999999999999e-05,True,neutral
+E07,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03739920800035179,68,2,70,0.0,1.14e-05,False,positive
+E08,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.03787316699981602,67,2,69,0.0,1.1249999999999999e-05,True,negative
+E09,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.036133999999947264,67,2,69,0.0,1.1249999999999999e-05,True,neutral
+E10,easy_routed,easy,ollama/qwen2.5:0.5b,ollama/qwen2.5:0.5b,False,0.22488650000013877,66,2,68,0.0,1.11e-05,True,positive
+H01,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,4.3572734169993055,73,130,203,0.0,0.0014825,True,ZeroDivisionError on empty list
+H02,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,7.31525504199999,77,225,302,0.0,0.0024425,True,Mutable default argument
+H03,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,6.14711620900016,85,189,274,0.0,0.0021025,True,Off-by-one IndexError in loop
+H04,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,5.33731570800046,94,160,254,0.0,0.001835,True,Late-binding closure in loop
+H05,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,5.7671118329999445,91,174,265,0.0,0.0019675,True,Mutating list while iterating
+H06,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,4.182212290999814,87,124,211,0.0,0.0014575,True,SQL injection via f-string
+H07,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,4.508118166000713,89,134,223,0.0,0.0015625,True,Shallow copy shared inner list
+H08,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,5.169943458000489,89,153,242,0.0,0.0017525,True,Identity vs equality comparison
+H09,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,4.524013625000407,86,128,214,0.0,0.001495,True,Missing recursion base case for negatives
+H10,hard_routed,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,4.103503541999999,81,117,198,0.0,0.0013725,True,Floating-point equality check
+E01,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.25142508299995825,67,2,69,0.0,0.0001875,True,positive
+E02,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.174013042000297,69,2,71,0.0,0.0001925,True,negative
+E03,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.1498922910004694,67,2,69,0.0,0.0001875,True,neutral
+E04,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.14769904199965822,68,2,70,0.0,0.00019,True,positive
+E05,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.1502890000001571,67,2,69,0.0,0.0001875,True,negative
+E06,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.15320108300056745,73,2,75,0.0,0.0002025,True,neutral
+E07,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.16359525000007125,68,2,70,0.0,0.00019,True,positive
+E08,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.17261358399991877,67,2,69,0.0,0.0001875,True,negative
+E09,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.16179875000034372,67,2,69,0.0,0.0001875,True,neutral
+E10,easy_on_hard_baseline,hard,ollama/qwen2.5:3b,ollama/qwen2.5:3b,False,0.3973699159996613,66,2,68,0.0,0.000185,True,positive
+FB01,fallback_probe,easy,ollama/nonexistent-primary-model,ollama/qwen2.5:1.5b,True,0.22201624999979686,50,2,52,0.0,2.3199999999999998e-05,True,positive
