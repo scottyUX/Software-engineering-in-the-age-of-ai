@@ -1,0 +1,126 @@
+{
+  "timestamp_utc": "2026-12-13T17:47:21+00:00",
+  "config": {
+    "EASY_MODEL": "ollama/llama3.2:3b",
+    "HARD_MODEL": "ollama/llama3.1:8b",
+    "FALLBACK_MODEL": "ollama/mistral:latest"
+  },
+  "passed": "6/6",
+  "checks": [
+    {
+      "scenario": "1 primary succeeds",
+      "expected": "no fallback, 1 attempt",
+      "outcome": "returned",
+      "requested_model": "ollama/llama3.2:3b",
+      "model_used": "ollama/llama3.2:3b",
+      "fallback_used": false,
+      "latency_s": 0.6911,
+      "attempts": [
+        {
+          "model": "ollama/llama3.2:3b",
+          "ok": true,
+          "latency_s": 0.6911
+        }
+      ],
+      "output": "Positive",
+      "pass": true
+    },
+    {
+      "scenario": "2 primary error -> fallback",
+      "expected": "fallback_used=True, model_used=FALLBACK_MODEL",
+      "outcome": "returned",
+      "requested_model": "ollama/does-not-exist-week10:latest",
+      "model_used": "ollama/mistral:latest",
+      "fallback_used": true,
+      "latency_s": 5.0821,
+      "attempts": [
+        {
+          "model": "ollama/does-not-exist-week10:latest",
+          "ok": false,
+          "error_type": "NotFoundError",
+          "error": "litellm.NotFoundError: OllamaException - {\"error\":\"model 'does-not-exist-week10:latest' not found\"}",
+          "latency_s": 0.0233
+        },
+        {
+          "model": "ollama/mistral:latest",
+          "ok": true,
+          "latency_s": 5.0588
+        }
+      ],
+      "output": "Positive",
+      "pass": true
+    },
+    {
+      "scenario": "3 primary timeout -> fallback",
+      "expected": "attempt 1 error_type=timeout, fallback answers",
+      "outcome": "returned",
+      "requested_model": "ollama/llama3.1:8b",
+      "model_used": "ollama/mistral:latest",
+      "fallback_used": true,
+      "latency_s": 0.2514,
+      "attempts": [
+        {
+          "model": "ollama/llama3.1:8b",
+          "ok": false,
+          "error_type": "timeout",
+          "error": "litellm.Timeout: OllamaException: litellm.Timeout: Read timed out. Timeout passed=0.05, time taken=0.053 seconds",
+          "latency_s": 0.0753
+        },
+        {
+          "model": "ollama/mistral:latest",
+          "ok": true,
+          "latency_s": 0.1761
+        }
+      ],
+      "output": "Positive",
+      "pass": true
+    },
+    {
+      "scenario": "4 primary == fallback, failing",
+      "expected": "GatewayError after exactly 1 attempt",
+      "outcome": "GatewayError",
+      "error": "All models failed: ollama/does-not-exist-week10:latest (NotFoundError)",
+      "attempts": [
+        {
+          "model": "ollama/does-not-exist-week10:latest",
+          "ok": false,
+          "error_type": "NotFoundError",
+          "error": "litellm.NotFoundError: OllamaException - {\"error\":\"model 'does-not-exist-week10:latest' not found\"}",
+          "latency_s": 0.0223
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "5 primary and fallback fail",
+      "expected": "GatewayError after exactly 2 attempts",
+      "outcome": "GatewayError",
+      "error": "All models failed: ollama/does-not-exist-week10:latest (NotFoundError), ollama/also-missing-week10:latest (NotFoundError)",
+      "attempts": [
+        {
+          "model": "ollama/does-not-exist-week10:latest",
+          "ok": false,
+          "error_type": "NotFoundError",
+          "error": "litellm.NotFoundError: OllamaException - {\"error\":\"model 'does-not-exist-week10:latest' not found\"}",
+          "latency_s": 0.0136
+        },
+        {
+          "model": "ollama/also-missing-week10:latest",
+          "ok": false,
+          "error_type": "NotFoundError",
+          "error": "litellm.NotFoundError: OllamaException - {\"error\":\"model 'also-missing-week10:latest' not found\"}",
+          "latency_s": 0.011
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "6 unsupported task",
+      "expected": "ValueError, no model call",
+      "outcome": "ValueError",
+      "error": "Unsupported task 'translate'; expected one of ['bug-explanation', 'easy', 'hard', 'sentiment']",
+      "attempts": [],
+      "pass": true
+    }
+  ]
+}

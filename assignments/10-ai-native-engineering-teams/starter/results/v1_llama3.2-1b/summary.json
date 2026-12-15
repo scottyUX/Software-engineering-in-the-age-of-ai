@@ -1,0 +1,161 @@
+{
+  "routed": {
+    "sentiment (easy)": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 0.242,
+      "median_latency_s": 0.215,
+      "p95_latency_s": 0.445,
+      "min_latency_s": 0.199,
+      "max_latency_s": 0.445,
+      "total_latency_s": 2.416,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 514,
+      "output_tokens": 25,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.2:1b"
+      ],
+      "sentiment_accuracy": "6/10"
+    },
+    "bug-explanation (hard)": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 61.563,
+      "median_latency_s": 61.334,
+      "p95_latency_s": 90.442,
+      "min_latency_s": 36.09,
+      "max_latency_s": 90.442,
+      "total_latency_s": 615.635,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 466,
+      "output_tokens": 3273,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b"
+      ],
+      "bug_identified_auto": "10/10",
+      "bug_fix_suggested_auto": "10/10"
+    },
+    "all 20": {
+      "requests": 20,
+      "successful": 20,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 30.903,
+      "median_latency_s": 18.268,
+      "p95_latency_s": 80.059,
+      "min_latency_s": 0.199,
+      "max_latency_s": 90.442,
+      "total_latency_s": 618.051,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 980,
+      "output_tokens": 3298,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b",
+        "ollama/llama3.2:1b"
+      ],
+      "sentiment_accuracy": "6/10",
+      "bug_identified_auto": "10/10",
+      "bug_fix_suggested_auto": "10/10"
+    }
+  },
+  "baseline": {
+    "sentiment via HARD_MODEL": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 0.996,
+      "median_latency_s": 0.95,
+      "p95_latency_s": 1.214,
+      "min_latency_s": 0.923,
+      "max_latency_s": 1.214,
+      "total_latency_s": 9.965,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 364,
+      "output_tokens": 32,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.1:8b"
+      ],
+      "sentiment_accuracy": "8/10"
+    }
+  },
+  "probe": {
+    "bug-explanation via EASY_MODEL": {
+      "requests": 10,
+      "successful": 10,
+      "failed": 0,
+      "fallback_count": 0,
+      "avg_latency_s": 14.715,
+      "median_latency_s": 15.438,
+      "p95_latency_s": 20.461,
+      "min_latency_s": 7.127,
+      "max_latency_s": 20.461,
+      "total_latency_s": 147.151,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_request_usd": 0.0,
+      "requests_missing_cost": 0,
+      "input_tokens": 616,
+      "output_tokens": 2843,
+      "requests_missing_tokens": 0,
+      "models_used": [
+        "ollama/llama3.2:1b"
+      ],
+      "bug_identified_auto": "9/10",
+      "bug_fix_suggested_auto": "8/10"
+    }
+  },
+  "warmup": {
+    "requests": 2,
+    "successful": 2,
+    "failed": 0,
+    "fallback_count": 0,
+    "avg_latency_s": 3.54,
+    "median_latency_s": 3.54,
+    "p95_latency_s": 6.302,
+    "min_latency_s": 0.778,
+    "max_latency_s": 6.302,
+    "total_latency_s": 7.08,
+    "total_cost_usd": 0.0,
+    "avg_cost_per_request_usd": 0.0,
+    "requests_missing_cost": 0,
+    "input_tokens": 79,
+    "output_tokens": 5,
+    "requests_missing_tokens": 0,
+    "models_used": [
+      "ollama/llama3.1:8b",
+      "ollama/llama3.2:1b"
+    ],
+    "sentiment_accuracy": "2/2"
+  },
+  "comparison": {
+    "routing_total_cost_usd": 0.0,
+    "always_strong_total_cost_usd": 0.0,
+    "savings": {
+      "absolute_usd": 0.0,
+      "percent": null,
+      "note": "baseline API cost is $0 (all local); percentage savings is undefined"
+    },
+    "sentiment_avg_latency_routed_s": 0.242,
+    "sentiment_avg_latency_always_strong_s": 0.996,
+    "sentiment_avg_latency_diff_s": 0.754,
+    "sentiment_speedup_x": 4.12,
+    "sentiment_total_latency_routed_s": 2.416,
+    "sentiment_total_latency_always_strong_s": 9.965
+  }
+}

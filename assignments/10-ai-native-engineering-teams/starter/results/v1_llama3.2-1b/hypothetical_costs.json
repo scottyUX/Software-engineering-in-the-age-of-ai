@@ -1,0 +1,78 @@
+{
+  "label": "HYPOTHETICAL - not measured",
+  "price_source": "https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-12-13",
+  "prices_usd_per_1m_tokens": {
+    "gpt-4o-mini": [
+      0.15,
+      0.6
+    ],
+    "gpt-4o": [
+      2.5,
+      10.0
+    ]
+  },
+  "token_basis": {
+    "routed_easy": [
+      514,
+      25
+    ],
+    "routed_hard": [
+      466,
+      3273
+    ],
+    "baseline_easy_on_strong": [
+      364,
+      32
+    ]
+  },
+  "scenarios": {
+    "A: easy=local Llama 3.2 1B ($0), hard=gpt-4o-mini; baseline=gpt-4o-mini for both": {
+      "routing_cost_usd_20_requests": 0.002034,
+      "always_strong_cost_usd_20_requests": 0.002107,
+      "absolute_savings_usd": 7.4e-05,
+      "savings_percent": 3.5,
+      "sentiment_only_savings_percent": 100.0,
+      "traffic_mix_projection_per_1000_requests": {
+        "50% easy / 50% hard": {
+          "routing_usd_per_1000": 0.10168,
+          "always_strong_usd_per_1000": 0.10537,
+          "savings_percent": 3.5
+        },
+        "80% easy / 20% hard": {
+          "routing_usd_per_1000": 0.04067,
+          "always_strong_usd_per_1000": 0.04658,
+          "savings_percent": 12.68
+        },
+        "95% easy / 5% hard": {
+          "routing_usd_per_1000": 0.01017,
+          "always_strong_usd_per_1000": 0.01718,
+          "savings_percent": 40.81
+        }
+      }
+    },
+    "B: easy=gpt-4o-mini, hard=gpt-4o; baseline=gpt-4o for both": {
+      "routing_cost_usd_20_requests": 0.033987,
+      "always_strong_cost_usd_20_requests": 0.035125,
+      "absolute_savings_usd": 0.001138,
+      "savings_percent": 3.24,
+      "sentiment_only_savings_percent": 92.51,
+      "traffic_mix_projection_per_1000_requests": {
+        "50% easy / 50% hard": {
+          "routing_usd_per_1000": 1.69935,
+          "always_strong_usd_per_1000": 1.75625,
+          "savings_percent": 3.24
+        },
+        "80% easy / 20% hard": {
+          "routing_usd_per_1000": 0.68527,
+          "always_strong_usd_per_1000": 0.7763,
+          "savings_percent": 11.73
+        },
+        "95% easy / 5% hard": {
+          "routing_usd_per_1000": 0.17822,
+          "always_strong_usd_per_1000": 0.28633,
+          "savings_percent": 37.75
+        }
+      }
+    }
+  }
+}

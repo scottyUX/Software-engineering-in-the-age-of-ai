@@ -1,0 +1,7 @@
+- 1 primary succeeds: returned attempts=[('ollama/llama3.2:3b', True, None)]
+- 2 primary error -> fallback: returned attempts=[('ollama/does-not-exist-week10:latest', False, 'NotFoundError'), ('ollama/mistral:latest', True, None)]
+- 3 primary timeout -> fallback: returned attempts=[('ollama/llama3.1:8b', False, 'timeout'), ('ollama/mistral:latest', True, None)]
+- 4 primary == fallback, failing: GatewayError attempts=[('ollama/does-not-exist-week10:latest', False, 'NotFoundError')]
+- 5 primary and fallback fail: GatewayError attempts=[('ollama/does-not-exist-week10:latest', False, 'NotFoundError'), ('ollama/also-missing-week10:latest', False, 'NotFoundError')]
+- 6 unsupported task: ValueError attempts=[]
+6/6 live fallback checks passed -> fallback_verification.json
