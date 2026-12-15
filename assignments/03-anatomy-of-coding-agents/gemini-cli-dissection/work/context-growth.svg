@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="640" height="360" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">Input tokens per model call (Gemini CLI session 0fee1d3f)</text>
+<text x="64" y="42" font-size="11.5" fill="#666666">Each bar is one request; the full history is resent every turn. Source: work/telemetry.log, gemini_cli.api_response</text>
+<rect x="64" y="52" width="10" height="10" rx="2" fill="#257de0"/><text x="79" y="61" font-size="11.5" fill="#191919">Cached input</text>
+<rect x="169" y="52" width="10" height="10" rx="2" fill="#f47230"/><text x="184" y="61" font-size="11.5" fill="#191919">Uncached input</text>
+<line x1="64" x2="624" y1="300.0" y2="300.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="304.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="64" x2="624" y1="223.3" y2="223.3" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="227.3" font-size="11" fill="#666666" text-anchor="end">10k</text>
+<line x1="64" x2="624" y1="146.7" y2="146.7" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="150.7" font-size="11" fill="#666666" text-anchor="end">20k</text>
+<line x1="64" x2="624" y1="70.0" y2="70.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="74.0" font-size="11" fill="#666666" text-anchor="end">30k</text>
+<path d="M69.0,300.0 V299.6 Q69.0,295.6 73.0,295.6 H95.0 Q99.0,295.6 99.0,299.6 V300.0 Z" fill="#f47230"/>
+<title>Call 1: 573 input, 0 cached</title>
+<text x="84.0" y="316" font-size="11" fill="#666666" text-anchor="middle">1</text>
+<rect x="109.0" y="237.7" width="30.0" height="62.3" fill="#257de0"/>
+<path d="M109.0,235.7 V216.2 Q109.0,212.2 113.0,212.2 H135.0 Q139.0,212.2 139.0,216.2 V235.7 Z" fill="#f47230"/>
+<title>Call 2: 11,446 input, 8,121 cached</title>
+<text x="124.0" y="316" font-size="11" fill="#666666" text-anchor="middle">2</text>
+<rect x="149.0" y="222.3" width="30.0" height="77.7" fill="#257de0"/>
+<path d="M149.0,220.3 V210.7 Q149.0,206.7 153.0,206.7 H175.0 Q179.0,206.7 179.0,210.7 V220.3 Z" fill="#f47230"/>
+<title>Call 3: 12,173 input, 10,141 cached</title>
+<text x="164.0" y="316" font-size="11" fill="#666666" text-anchor="middle">3</text>
+<rect x="189.0" y="222.3" width="30.0" height="77.7" fill="#257de0"/>
+<path d="M189.0,220.3 V203.2 Q189.0,199.2 193.0,199.2 H215.0 Q219.0,199.2 219.0,203.2 V220.3 Z" fill="#f47230"/>
+<title>Call 4: 13,147 input, 10,141 cached</title>
+<text x="204.0" y="316" font-size="11" fill="#666666" text-anchor="middle">4</text>
+<rect x="229.0" y="206.9" width="30.0" height="93.1" fill="#257de0"/>
+<path d="M229.0,204.9 V190.5 Q229.0,186.5 233.0,186.5 H255.0 Q259.0,186.5 259.0,190.5 V204.9 Z" fill="#f47230"/>
+<title>Call 5: 14,807 input, 12,148 cached</title>
+<text x="244.0" y="316" font-size="11" fill="#666666" text-anchor="middle">5</text>
+<rect x="269.0" y="206.9" width="30.0" height="93.1" fill="#257de0"/>
+<path d="M269.0,204.9 V188.7 Q269.0,184.7 273.0,184.7 H295.0 Q299.0,184.7 299.0,188.7 V204.9 Z" fill="#f47230"/>
+<title>Call 6: 15,035 input, 12,142 cached</title>
+<text x="284.0" y="316" font-size="11" fill="#666666" text-anchor="middle">6</text>
+<rect x="309.0" y="191.2" width="30.0" height="108.8" fill="#257de0"/>
+<path d="M309.0,189.2 V155.8 Q309.0,151.8 313.0,151.8 H335.0 Q339.0,151.8 339.0,155.8 V189.2 Z" fill="#f47230"/>
+<title>Call 7: 19,327 input, 14,196 cached</title>
+<text x="324.0" y="316" font-size="11" fill="#666666" text-anchor="middle">7</text>
+<path d="M349.0,300.0 V150.9 Q349.0,146.9 353.0,146.9 H375.0 Q379.0,146.9 379.0,150.9 V300.0 Z" fill="#f47230"/>
+<title>Call 8: 19,975 input, 0 cached</title>
+<text x="364.0" y="316" font-size="11" fill="#666666" text-anchor="middle">8</text>
+<rect x="389.0" y="160.1" width="30.0" height="139.9" fill="#257de0"/>
+<path d="M389.0,158.1 V139.0 Q389.0,135.0 393.0,135.0 H415.0 Q419.0,135.0 419.0,139.0 V158.1 Z" fill="#f47230"/>
+<title>Call 9: 21,516 input, 18,253 cached</title>
+<text x="404.0" y="316" font-size="11" fill="#666666" text-anchor="middle">9</text>
+<rect x="429.0" y="144.4" width="30.0" height="155.6" fill="#257de0"/>
+<path d="M429.0,142.4 V122.1 Q429.0,118.1 433.0,118.1 H455.0 Q459.0,118.1 459.0,122.1 V142.4 Z" fill="#f47230"/>
+<title>Call 10: 23,729 input, 20,291 cached</title>
+<text x="444.0" y="316" font-size="11" fill="#666666" text-anchor="middle">10</text>
+<rect x="469.0" y="144.5" width="30.0" height="155.5" fill="#257de0"/>
+<path d="M469.0,142.5 V120.1 Q469.0,116.1 473.0,116.1 H495.0 Q499.0,116.1 499.0,120.1 V142.5 Z" fill="#f47230"/>
+<title>Call 11: 23,992 input, 20,285 cached</title>
+<text x="484.0" y="316" font-size="11" fill="#666666" text-anchor="middle">11</text>
+<rect x="509.0" y="128.9" width="30.0" height="171.1" fill="#257de0"/>
+<path d="M509.0,126.9 V108.3 Q509.0,104.3 513.0,104.3 H535.0 Q539.0,104.3 539.0,108.3 V126.9 Z" fill="#f47230"/>
+<title>Call 12: 25,525 input, 22,318 cached</title>
+<text x="524.0" y="316" font-size="11" fill="#666666" text-anchor="middle">12</text>
+<rect x="549.0" y="113.3" width="30.0" height="186.7" fill="#257de0"/>
+<path d="M549.0,111.3 V94.4 Q549.0,90.4 553.0,90.4 H575.0 Q579.0,90.4 579.0,94.4 V111.3 Z" fill="#f47230"/>
+<title>Call 13: 27,344 input, 24,353 cached</title>
+<text x="564.0" y="316" font-size="11" fill="#666666" text-anchor="middle">13</text>
+<rect x="589.0" y="113.4" width="30.0" height="186.6" fill="#257de0"/>
+<path d="M589.0,111.4 V93.4 Q589.0,89.4 593.0,89.4 H615.0 Q619.0,89.4 619.0,93.4 V111.4 Z" fill="#f47230"/>
+<title>Call 14: 27,464 input, 24,345 cached</title>
+<text x="604.0" y="316" font-size="11" fill="#666666" text-anchor="middle">14</text>
+<line x1="64" x2="624" y1="300" y2="300" stroke="#999999" stroke-width="1"/>
+<text x="344" y="334" font-size="11.5" fill="#666666" text-anchor="middle">Model call # (call 1 = session-summary utility request; 2–14 = agent loop)</text>
+<text x="364.0" y="127.0" font-size="10.5" fill="#191919" text-anchor="middle">cache miss</text>
+<text x="604.0" y="83.4" font-size="10.5" fill="#191919" text-anchor="end">27,464</text>
+<text x="64" y="352" font-size="10.5" fill="#666666">Totals: 256,053 input tokens across 14 calls; 196,734 (77%) served from cache.</text>
+</svg>
