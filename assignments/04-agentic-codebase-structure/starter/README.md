@@ -6,7 +6,7 @@ A tiny FastAPI + SQLite service that you will make easier for a coding agent to 
 
 ```bash
 pip install -r requirements.txt
-pytest                       # 3 tests should pass
+pytest                       # 5 tests should pass
 uvicorn main:app --reload    # http://localhost:8000  (docs at /docs)
 ```
 
@@ -15,13 +15,15 @@ uvicorn main:app --reload    # http://localhost:8000  (docs at /docs)
 ```bash
 curl -X POST localhost:8000/shorten -H 'Content-Type: application/json' \
   -d '{"url":"https://example.com"}'
-# -> {"code":"b","short_url":"/b"}  then GET localhost:8000/<code> redirects
+# -> {"code":"b","short_url":"/b"}
+# GET localhost:8000/b redirects, GET localhost:8000/stats/b returns {"url": ..., "clicks": N}
 ```
 
 ## Files
 
-- `main.py` — the app (`POST /shorten`, `GET /{code}`)
-- `test_main.py` — the existing pytest suite
-- `docs/TASKS.md` — choose one feature to implement
-
-Start by running the existing tests, then read all three files before adding agent guidance.
+- `main.py` — the app (`POST /shorten`, `GET /{code}`, `GET /stats/{code}`)
+- `tests/test_main.py` — the pytest suite (with `tests/conftest.py` for import path setup)
+- `docs/TASKS.md` — candidate feature tasks
+- `AGENTS.md` — root repository guidance for coding agents
+- `tests/AGENTS.md` — scoped testing rules
+- `.agents/skills/implement-feature/SKILL.md` — reusable feature-implementation skill
