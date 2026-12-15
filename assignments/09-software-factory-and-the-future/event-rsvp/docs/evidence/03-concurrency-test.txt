@@ -1,0 +1,5 @@
+# Real multi-connection concurrency test (embedded PostgreSQL 19.0 via the embedded-postgres npm package, N separate connections, each in its own transaction)
+# Script: docs/evidence/concurrency-test.mjs  —  run: node concurrency-test.mjs ../../supabase/migrations
+BEFORE (original migration only): capacity=2, concurrent clients=10, accepted=10, rejected=0 [], yes rows in DB=10 -> OVERBOOKED
+AFTER  (with enforce_rsvp_rules): capacity=2, concurrent clients=10, accepted=2, rejected=8 [event_full], yes rows in DB=2 -> PASS
+AFTER  (with enforce_rsvp_rules): capacity=5, concurrent clients=25, accepted=5, rejected=20 [event_full], yes rows in DB=5 -> PASS

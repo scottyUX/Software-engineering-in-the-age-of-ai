@@ -1,0 +1,784 @@
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/package.json app/package.json
+--- orig/package.json	2026-12-13 11:36:10.000000000 +0000
++++ app/package.json	2026-12-13 15:00:35.167527934 +0000
+@@ -8,7 +8,8 @@
+     "build": "vite build",
+     "lint": "eslint .",
+     "preview": "vite preview",
+-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
++    "typecheck": "tsc --noEmit -p tsconfig.app.json",
++    "test": "vitest run"
+   },
+   "dependencies": {
+     "@supabase/supabase-js": "^2.57.4",
+@@ -18,6 +19,7 @@
+     "react-router-dom": "^7.18.7"
+   },
+   "devDependencies": {
++    "@electric-sql/pglite": "^0.6.3",
+     "@eslint/js": "^9.9.1",
+     "@types/react": "^18.3.5",
+     "@types/react-dom": "^18.3.0",
+@@ -31,6 +33,7 @@
+     "tailwindcss": "^3.4.1",
+     "typescript": "^5.5.3",
+     "typescript-eslint": "^8.3.0",
+-    "vite": "^7.3.7"
++    "vite": "^7.3.7",
++    "vitest": "^3.2.7"
+   }
+ }
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/src/lib/eventValidation.ts app/src/lib/eventValidation.ts
+--- orig/src/lib/eventValidation.ts	1970-01-01 00:00:00.000000000 +0000
++++ app/src/lib/eventValidation.ts	2026-12-13 14:59:21.287527898 +0000
+@@ -0,0 +1,35 @@
++export interface EventFormValues {
++  title: string;
++  startsAt: string;
++  location: string;
++  capacity: string;
++}
++
++/**
++ * Validates the create/edit event form. `currentYesCount` is passed when
++ * editing so capacity cannot be lowered below people already going.
++ */
++export function validateEventForm(
++  values: EventFormValues,
++  currentYesCount = 0
++): Record<string, string> {
++  const errors: Record<string, string> = {};
++  if (!values.title.trim()) errors.title = 'Please enter a title for the event.';
++  if (!values.startsAt) {
++    errors.startsAt = 'Please pick a date and time.';
++  } else if (Number.isNaN(new Date(values.startsAt).getTime())) {
++    errors.startsAt = 'Please pick a valid date and time.';
++  }
++  if (!values.location.trim()) errors.location = 'Please enter a location.';
++  if (!values.capacity.trim()) {
++    errors.capacity = 'Please set a capacity.';
++  } else {
++    const n = Number(values.capacity);
++    if (!Number.isInteger(n) || n < 1) {
++      errors.capacity = 'Capacity must be a whole number of at least 1.';
++    } else if (n < currentYesCount) {
++      errors.capacity = `Capacity can't be lower than the ${currentYesCount} people already going.`;
++    }
++  }
++  return errors;
++}
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/src/lib/rsvp.ts app/src/lib/rsvp.ts
+--- orig/src/lib/rsvp.ts	1970-01-01 00:00:00.000000000 +0000
++++ app/src/lib/rsvp.ts	2026-12-13 15:08:25.477528158 +0000
+@@ -0,0 +1,55 @@
++import type { Rsvp } from '@/types';
++
++/** Error marker raised by the database capacity trigger (see supabase/migrations/*_enforce_rsvp_rules.sql). */
++export const EVENT_FULL_CODE = 'event_full';
++/** Error marker raised when an event's capacity is lowered below its current "yes" count. */
++export const CAPACITY_BELOW_ATTENDEES_CODE = 'capacity_below_attendees';
++
++export const EVENT_FULL_MESSAGE = 'Event full — this event has reached its capacity.';
++
++/** Emails are compared and stored case-insensitively and without surrounding whitespace. */
++export function normalizeEmail(email: string): string {
++  return email.trim().toLowerCase();
++}
++
++export function countYes(rsvps: Pick<Rsvp, 'status'>[]): number {
++  return rsvps.filter((r) => r.status === 'yes').length;
++}
++
++export function findExistingRsvp<T extends Pick<Rsvp, 'email'>>(
++  rsvps: T[],
++  email: string
++): T | undefined {
++  const target = normalizeEmail(email);
++  return rsvps.find((r) => normalizeEmail(r.email) === target);
++}
++
++/**
++ * Client-side pre-check (fast feedback only). The database trigger is the
++ * source of truth, because this view of the RSVPs can be stale.
++ */
++export function wouldExceedCapacity(params: {
++  existingStatus: 'yes' | 'no' | null;
++  newStatus: 'yes' | 'no';
++  yesCount: number;
++  capacity: number;
++}): boolean {
++  const { existingStatus, newStatus, yesCount, capacity } = params;
++  if (newStatus !== 'yes') return false;
++  if (existingStatus === 'yes') return false; // already counted, keeps their spot
++  return yesCount >= capacity;
++}
++
++/** Maps a Supabase/PostgREST error to a friendly message. */
++export function rsvpErrorMessage(err: { message?: string; code?: string } | null): string {
++  if (err?.message?.includes(EVENT_FULL_CODE)) return EVENT_FULL_MESSAGE;
++  if (err?.code === '23505') {
++    return 'An RSVP with this email already exists. Please submit again to update it.';
++  }
++  return 'Could not save your RSVP. Please try again.';
++}
++
++/** PostgreSQL "invalid_text_representation", e.g. a malformed UUID in the URL. */
++export function isMalformedIdError(err: { code?: string } | null): boolean {
++  return err?.code === '22P02';
++}
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/src/pages/EventDetail.tsx app/src/pages/EventDetail.tsx
+--- orig/src/pages/EventDetail.tsx	2026-12-13 11:36:10.000000000 +0000
++++ app/src/pages/EventDetail.tsx	2026-12-13 15:08:25.478528158 +0000
+@@ -10,6 +10,15 @@
+ } from 'lucide-react';
+ import { supabase } from '@/lib/supabase';
+ import { isValidEmail } from '@/lib/validation';
++import {
++  countYes,
++  findExistingRsvp,
++  isMalformedIdError,
++  normalizeEmail,
++  rsvpErrorMessage,
++  wouldExceedCapacity,
++  EVENT_FULL_MESSAGE,
++} from '@/lib/rsvp';
+ import type { Event, Rsvp } from '@/types';
+ import {
+   Spinner,
+@@ -60,6 +69,12 @@
+         .order('created_at', { ascending: true }),
+     ]);
+ 
++    if (isMalformedIdError(eventRes.error)) {
++      // e.g. /events/not-a-uuid: treat as "not found", not as a retryable error.
++      setNotFound(true);
++      setLoading(false);
++      return;
++    }
+     if (eventRes.error || rsvpRes.error) {
+       setLoadError('Could not load this event. Please try again.');
+       setLoading(false);
+@@ -110,7 +125,7 @@
+     );
+   }
+ 
+-  const yesCount = rsvps.filter((r) => r.status === 'yes').length;
++  const yesCount = countYes(rsvps);
+   const isFull = yesCount >= event.capacity;
+ 
+   async function handleSubmit(e: React.FormEvent) {
+@@ -131,51 +146,49 @@
+     if (!id) return;
+ 
+     // If this email already RSVP'd, update their existing response instead of adding a duplicate.
+-    const existing = rsvps.find(
+-      (r) => r.email.toLowerCase() === email.trim().toLowerCase()
+-    );
++    const existing = findExistingRsvp(rsvps, email);
++
++    // Fast client-side pre-check; the database trigger is the source of truth.
++    if (
++      wouldExceedCapacity({
++        existingStatus: existing?.status ?? null,
++        newStatus: status,
++        yesCount,
++        capacity: event!.capacity,
++      })
++    ) {
++      setFormError(EVENT_FULL_MESSAGE);
++      return;
++    }
++
++    setSubmitting(true);
++    const { error: saveErr } = existing
++      ? await supabase
++          .from('rsvps')
++          .update({ status, attendee_name: name.trim() })
++          .eq('id', existing.id)
++      : await supabase.from('rsvps').insert({
++          event_id: id,
++          attendee_name: name.trim(),
++          email: normalizeEmail(email),
++          status,
++        });
++    setSubmitting(false);
++
++    if (saveErr) {
++      setFormError(rsvpErrorMessage(saveErr));
++      // Our view of the RSVPs may be stale (e.g. someone else took the last spot).
++      await loadEvent();
++      return;
++    }
+ 
+     if (existing) {
+-      if (existing.status === 'yes' && status === 'no') {
+-        // Switching to "no" always frees a spot.
+-      } else if (existing.status === 'no' && status === 'yes' && isFull) {
+-        setFormError('Event full — this event has reached its capacity.');
+-        return;
+-      }
+-      setSubmitting(true);
+-      const { error: updErr } = await supabase
+-        .from('rsvps')
+-        .update({ status, attendee_name: name.trim() })
+-        .eq('id', existing.id);
+-      setSubmitting(false);
+-      if (updErr) {
+-        setFormError('Could not save your RSVP. Please try again.');
+-        return;
+-      }
+       setSuccessNote(
+         status === 'yes'
+           ? "You're on the list! Your RSVP has been updated."
+           : 'Your response was updated.'
+       );
+     } else {
+-      if (status === 'yes' && isFull) {
+-        setFormError('Event full — this event has reached its capacity.');
+-        return;
+-      }
+-      setSubmitting(true);
+-      const { error: insErr } = await supabase
+-        .from('rsvps')
+-        .insert({
+-          event_id: id,
+-          attendee_name: name.trim(),
+-          email: email.trim(),
+-          status,
+-        });
+-      setSubmitting(false);
+-      if (insErr) {
+-        setFormError('Could not save your RSVP. Please try again.');
+-        return;
+-      }
+       setSuccessNote(
+         status === 'yes'
+           ? "You're on the list! See you there."
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/src/pages/EventForm.tsx app/src/pages/EventForm.tsx
+--- orig/src/pages/EventForm.tsx	2026-12-13 11:36:10.000000000 +0000
++++ app/src/pages/EventForm.tsx	2026-12-13 15:01:04.130527947 +0000
+@@ -3,6 +3,8 @@
+ import { ArrowLeft, Loader2 } from 'lucide-react';
+ import { supabase } from '@/lib/supabase';
+ import { ErrorNote, FieldError, Spinner } from '@/components/ui';
++import { validateEventForm } from '@/lib/eventValidation';
++import { CAPACITY_BELOW_ATTENDEES_CODE } from '@/lib/rsvp';
+ 
+ function toDatetimeLocal(iso: string) {
+   const d = new Date(iso);
+@@ -22,6 +24,7 @@
+   const [startsAt, setStartsAt] = useState('');
+   const [location, setLocation] = useState('');
+   const [capacity, setCapacity] = useState('');
++  const [yesCount, setYesCount] = useState(0);
+ 
+   const [loading, setLoading] = useState(isEdit);
+   const [saving, setSaving] = useState(false);
+@@ -35,7 +38,7 @@
+     (async () => {
+       const { data, error } = await supabase
+         .from('events')
+-        .select('*')
++        .select('*, rsvps(status)')
+         .eq('id', id)
+         .maybeSingle();
+ 
+@@ -51,12 +54,14 @@
+         starts_at: string;
+         location: string;
+         capacity: number;
++        rsvps: { status: string }[];
+       };
+       setTitle(ev.title);
+       setDescription(ev.description ?? '');
+       setStartsAt(toDatetimeLocal(ev.starts_at));
+       setLocation(ev.location);
+       setCapacity(String(ev.capacity));
++      setYesCount(ev.rsvps.filter((r) => r.status === 'yes').length);
+       setLoading(false);
+     })();
+ 
+@@ -66,18 +71,7 @@
+   }, [id, isEdit]);
+ 
+   function validate(): boolean {
+-    const errors: Record<string, string> = {};
+-    if (!title.trim()) errors.title = 'Please enter a title for the event.';
+-    if (!startsAt) errors.startsAt = 'Please pick a date and time.';
+-    if (!location.trim()) errors.location = 'Please enter a location.';
+-    if (!capacity.trim()) {
+-      errors.capacity = 'Please set a capacity.';
+-    } else {
+-      const n = Number(capacity);
+-      if (!Number.isInteger(n) || n < 1) {
+-        errors.capacity = 'Capacity must be a whole number of at least 1.';
+-      }
+-    }
++    const errors = validateEventForm({ title, startsAt, location, capacity }, yesCount);
+     setFieldErrors(errors);
+     return Object.keys(errors).length === 0;
+   }
+@@ -102,6 +96,12 @@
+ 
+     setSaving(false);
+     if (err) {
++      if (err.message?.includes(CAPACITY_BELOW_ATTENDEES_CODE)) {
++        setFieldErrors({
++          capacity: "Capacity can't be lower than the number of people already going.",
++        });
++        return;
++      }
+       setFormError(
+         isEdit
+           ? 'Could not save your changes. Please try again.'
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/supabase/migrations/20261213160000_enforce_rsvp_rules.sql app/supabase/migrations/20261213160000_enforce_rsvp_rules.sql
+--- orig/supabase/migrations/20261213160000_enforce_rsvp_rules.sql	1970-01-01 00:00:00.000000000 +0000
++++ app/supabase/migrations/20261213160000_enforce_rsvp_rules.sql	2026-12-13 15:16:53.297528400 +0000
+@@ -0,0 +1,129 @@
++/*
++# Enforce RSVP rules in the database (Week 9 review fixes)
++
++The generated migration enforced capacity only in the browser ("counting yes
++RSVPs before inserting"). Two browsers with a stale view, or any client calling
++the public REST API with the anon key, could therefore push "yes" RSVPs past
++capacity. These triggers make the database the source of truth.
++
++1. ISSUE-01 Capacity: BEFORE INSERT/UPDATE trigger on rsvps.
++   - Locks the parent event row (SELECT ... FOR UPDATE) so concurrent "yes"
++     RSVPs for the same event are serialized, then counts existing "yes" rows.
++   - Raises 'event_full' when a new/changed "yes" would exceed capacity.
++   - SECURITY DEFINER so the count always sees every RSVP, even if RLS is
++     tightened later (e.g. attendees can no longer read other people's rows).
++2. ISSUE-02 Capacity edit: BEFORE UPDATE trigger on events.
++   - Raises 'capacity_below_attendees' if capacity drops below current yes count.
++3. ISSUE-03 Email normalization: emails are stored trimmed + lower-cased, so
++   the existing UNIQUE (event_id, email) is effectively case-insensitive.
++   Existing case-variant duplicates are NOT deleted (see step 3 below).
++4. Whitespace-only names/titles/locations are rejected (CHECK ... NOT VALID,
++   so existing rows are not re-checked).
++*/
++
++-- 3. Normalize existing emails without deleting anything.
++--    Within each (event_id, normalized email) group only ONE row is normalized:
++--    the row that is already normalized if there is one, otherwise the oldest.
++--    Other case-variant duplicates are kept unchanged, so this UPDATE can never
++--    violate UNIQUE (event_id, email) and no existing row is removed.
++WITH ranked AS (
++  SELECT
++    id,
++    lower(btrim(email)) AS norm,
++    row_number() OVER (
++      PARTITION BY event_id, lower(btrim(email))
++      ORDER BY (email = lower(btrim(email))) DESC, created_at, id
++    ) AS rn
++  FROM rsvps
++)
++UPDATE rsvps r
++SET email = ranked.norm
++FROM ranked
++WHERE r.id = ranked.id
++  AND ranked.rn = 1
++  AND r.email <> ranked.norm;
++
++CREATE OR REPLACE FUNCTION public.enforce_rsvp_rules()
++RETURNS trigger
++LANGUAGE plpgsql
++SECURITY DEFINER -- count ALL rsvps and lock the event regardless of the caller's RLS view
++SET search_path = public
++AS $$
++DECLARE
++  v_capacity integer;
++  v_yes integer;
++BEGIN
++  NEW.email := lower(btrim(NEW.email));
++  NEW.attendee_name := btrim(NEW.attendee_name);
++
++  IF NEW.status = 'yes' AND (
++       TG_OP = 'INSERT'
++       OR OLD.status IS DISTINCT FROM 'yes'
++       OR OLD.event_id IS DISTINCT FROM NEW.event_id
++     ) THEN
++    -- Row lock on the event serializes concurrent RSVPs for the same event.
++    SELECT capacity INTO v_capacity
++    FROM events
++    WHERE id = NEW.event_id
++    FOR UPDATE;
++
++    IF v_capacity IS NULL THEN
++      RETURN NEW; -- FK constraint reports the missing event
++    END IF;
++
++    SELECT count(*) INTO v_yes
++    FROM rsvps
++    WHERE event_id = NEW.event_id
++      AND status = 'yes'
++      AND id <> NEW.id;
++
++    IF v_yes >= v_capacity THEN
++      RAISE EXCEPTION 'event_full: event % has reached its capacity of %', NEW.event_id, v_capacity
++        USING ERRCODE = 'check_violation';
++    END IF;
++  END IF;
++
++  RETURN NEW;
++END;
++$$;
++
++DROP TRIGGER IF EXISTS rsvps_enforce_rules ON rsvps;
++CREATE TRIGGER rsvps_enforce_rules
++BEFORE INSERT OR UPDATE ON rsvps
++FOR EACH ROW EXECUTE FUNCTION public.enforce_rsvp_rules();
++
++CREATE OR REPLACE FUNCTION public.enforce_event_capacity_floor()
++RETURNS trigger
++LANGUAGE plpgsql
++SECURITY DEFINER -- count ALL yes RSVPs regardless of the caller's RLS view
++SET search_path = public
++AS $$
++DECLARE
++  v_yes integer;
++BEGIN
++  IF NEW.capacity < OLD.capacity THEN
++    SELECT count(*) INTO v_yes
++    FROM rsvps
++    WHERE event_id = NEW.id AND status = 'yes';
++
++    IF NEW.capacity < v_yes THEN
++      RAISE EXCEPTION 'capacity_below_attendees: % people are already going', v_yes
++        USING ERRCODE = 'check_violation';
++    END IF;
++  END IF;
++  RETURN NEW;
++END;
++$$;
++
++DROP TRIGGER IF EXISTS events_enforce_capacity_floor ON events;
++CREATE TRIGGER events_enforce_capacity_floor
++BEFORE UPDATE OF capacity ON events
++FOR EACH ROW EXECUTE FUNCTION public.enforce_event_capacity_floor();
++
++-- 4. Reject whitespace-only required text for new/updated rows.
++ALTER TABLE events DROP CONSTRAINT IF EXISTS events_title_not_blank;
++ALTER TABLE events ADD CONSTRAINT events_title_not_blank CHECK (btrim(title) <> '') NOT VALID;
++ALTER TABLE events DROP CONSTRAINT IF EXISTS events_location_not_blank;
++ALTER TABLE events ADD CONSTRAINT events_location_not_blank CHECK (btrim(location) <> '') NOT VALID;
++ALTER TABLE rsvps DROP CONSTRAINT IF EXISTS rsvps_name_not_blank;
++ALTER TABLE rsvps ADD CONSTRAINT rsvps_name_not_blank CHECK (btrim(attendee_name) <> '') NOT VALID;
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/tests/db.test.ts app/tests/db.test.ts
+--- orig/tests/db.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ app/tests/db.test.ts	2026-12-13 15:15:11.083528351 +0000
+@@ -0,0 +1,204 @@
++/**
++ * Database-level regression tests. Runs the real Supabase migrations against an
++ * in-process PostgreSQL (PGlite), so no network or Supabase credentials are needed.
++ */
++import { readFileSync, readdirSync } from 'node:fs';
++import { join } from 'node:path';
++import { PGlite } from '@electric-sql/pglite';
++import { describe, it, expect, beforeEach } from 'vitest';
++
++const MIGRATIONS_DIR = join(__dirname, '..', 'supabase', 'migrations');
++const migrationFiles = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
++const ORIGINAL = migrationFiles[0]; // Bolt-generated migration
++const sql = (file: string) => readFileSync(join(MIGRATIONS_DIR, file), 'utf8');
++
++async function freshDb(files: string[]) {
++  const db = new PGlite();
++  // Supabase roles referenced by GRANT statements.
++  await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated;`);
++  for (const f of files) await db.exec(sql(f));
++  return db;
++}
++
++async function createEvent(db: PGlite, capacity: number): Promise<string> {
++  const res = await db.query<{ id: string }>(
++    `INSERT INTO events (title, starts_at, location, capacity)
++     VALUES ('Software Engineering Workshop', '2026-12-20T14:00:00+03:00', 'Istanbul', $1)
++     RETURNING id`,
++    [capacity]
++  );
++  return res.rows[0].id;
++}
++
++const rsvp = (db: PGlite, eventId: string, name: string, email: string, status: 'yes' | 'no') =>
++  db.query(
++    `INSERT INTO rsvps (event_id, attendee_name, email, status) VALUES ($1, $2, $3, $4)`,
++    [eventId, name, email, status]
++  );
++
++const yesCount = async (db: PGlite, eventId: string) =>
++  Number(
++    (await db.query<{ n: number }>(
++      `SELECT count(*)::int AS n FROM rsvps WHERE event_id = $1 AND status = 'yes'`,
++      [eventId]
++    )).rows[0].n
++  );
++
++describe('BEFORE fix: original Bolt migration only (documents the bugs)', () => {
++  it('ISSUE-01: database accepts a 3rd "yes" on a capacity-2 event', async () => {
++    const db = await freshDb([ORIGINAL]);
++    const ev = await createEvent(db, 2);
++    await rsvp(db, ev, 'Test User 1', 'test1@example.com', 'yes');
++    await rsvp(db, ev, 'Test User 2', 'test2@example.com', 'yes');
++    await rsvp(db, ev, 'Test User 3', 'test3@example.com', 'yes'); // no error
++    expect(await yesCount(db, ev)).toBe(3);
++  });
++
++  it('ISSUE-02: capacity can be lowered below current yes count', async () => {
++    const db = await freshDb([ORIGINAL]);
++    const ev = await createEvent(db, 2);
++    await rsvp(db, ev, 'Test User 1', 'test1@example.com', 'yes');
++    await rsvp(db, ev, 'Test User 2', 'test2@example.com', 'yes');
++    await db.query(`UPDATE events SET capacity = 1 WHERE id = $1`, [ev]); // no error
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++
++  it('ISSUE-03: same email with different case creates a duplicate RSVP', async () => {
++    const db = await freshDb([ORIGINAL]);
++    const ev = await createEvent(db, 5);
++    await rsvp(db, ev, 'Test User 1', 'test1@example.com', 'yes');
++    await rsvp(db, ev, 'Test User 1', 'TEST1@Example.com', 'yes'); // no error
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++});
++
++describe('Migration safety on existing data', () => {
++  it('keeps every row when case-variant duplicates already exist (no unique violation)', async () => {
++    const db = await freshDb([ORIGINAL]);
++    const ev = await createEvent(db, 10);
++    // Two variants, neither normalized: a naive UPDATE would make both 'dup@example.com'.
++    await rsvp(db, ev, 'Dup A', 'Dup@Example.com', 'yes');
++    await rsvp(db, ev, 'Dup B', 'DUP@EXAMPLE.COM ', 'yes');
++    // Normalized row + variant.
++    await rsvp(db, ev, 'Race 1', 'race1@example.com', 'yes');
++    await rsvp(db, ev, 'Race 1 caps', 'RACE1@EXAMPLE.COM', 'yes');
++    await rsvp(db, ev, 'Single', '  Solo@Example.COM', 'no');
++
++    for (const f of migrationFiles.slice(1)) await db.exec(sql(f)); // must not throw
++
++    const rows = (
++      await db.query<{ attendee_name: string; email: string }>(
++        `SELECT attendee_name, email FROM rsvps ORDER BY created_at, id`
++      )
++    ).rows;
++    expect(rows).toHaveLength(5); // nothing deleted
++    const byName = Object.fromEntries(rows.map((r) => [r.attendee_name, r.email]));
++    // Exactly one row of the group is normalized (oldest, ties broken by id); the other is kept as-is.
++    const dupEmails = [byName['Dup A'], byName['Dup B']].sort();
++    expect(dupEmails).toEqual(
++      ['dup@example.com', byName['Dup A'] === 'dup@example.com' ? 'DUP@EXAMPLE.COM ' : 'Dup@Example.com'].sort()
++    );
++    expect(byName['Race 1']).toBe('race1@example.com'); // already normalized wins
++    expect(byName['Race 1 caps']).toBe('RACE1@EXAMPLE.COM'); // kept as-is
++    expect(byName['Single']).toBe('solo@example.com');
++  });
++
++  it('is safe to run twice (idempotent)', async () => {
++    const db = await freshDb(migrationFiles);
++    for (const f of migrationFiles.slice(1)) await db.exec(sql(f));
++    const ev = await createEvent(db, 1);
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await expect(rsvp(db, ev, 'B', 'b@example.com', 'yes')).rejects.toThrow(/event_full/);
++  });
++
++  it('existing over-capacity events stay as they are, but accept no new "yes"', async () => {
++    const db = await freshDb([ORIGINAL]);
++    const ev = await createEvent(db, 1);
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await rsvp(db, ev, 'B', 'b@example.com', 'yes'); // 2 / 1 before the fix
++    for (const f of migrationFiles.slice(1)) await db.exec(sql(f));
++    expect(await yesCount(db, ev)).toBe(2);
++    await expect(rsvp(db, ev, 'C', 'c@example.com', 'yes')).rejects.toThrow(/event_full/);
++    await db.query(`UPDATE rsvps SET attendee_name = 'A renamed' WHERE email = 'a@example.com'`); // yes->yes ok
++  });
++});
++
++describe('AFTER fix: with enforce_rsvp_rules migration', () => {
++  let db: PGlite;
++  let ev: string;
++  beforeEach(async () => {
++    db = await freshDb(migrationFiles);
++    ev = await createEvent(db, 2);
++  });
++
++  it('accepts users 1 and 2, rejects user 3 with event_full', async () => {
++    await rsvp(db, ev, 'Test User 1', 'test1@example.com', 'yes');
++    await rsvp(db, ev, 'Test User 2', 'test2@example.com', 'yes');
++    await expect(rsvp(db, ev, 'Test User 3', 'test3@example.com', 'yes')).rejects.toThrow(/event_full/);
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++
++  it('always allows "no" RSVPs, even when full', async () => {
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await rsvp(db, ev, 'B', 'b@example.com', 'yes');
++    await rsvp(db, ev, 'C', 'c@example.com', 'no');
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++
++  it('blocks no -> yes when full, allows it after a spot frees up', async () => {
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await rsvp(db, ev, 'B', 'b@example.com', 'yes');
++    await rsvp(db, ev, 'C', 'c@example.com', 'no');
++    await expect(
++      db.query(`UPDATE rsvps SET status = 'yes' WHERE email = 'c@example.com'`)
++    ).rejects.toThrow(/event_full/);
++    await db.query(`UPDATE rsvps SET status = 'no' WHERE email = 'a@example.com'`); // yes -> no
++    await db.query(`UPDATE rsvps SET status = 'yes' WHERE email = 'c@example.com'`);
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++
++  it('lets an existing "yes" update their name without counting twice', async () => {
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await rsvp(db, ev, 'B', 'b@example.com', 'yes');
++    await db.query(`UPDATE rsvps SET attendee_name = 'A2', status = 'yes' WHERE email = 'a@example.com'`);
++    expect(await yesCount(db, ev)).toBe(2);
++  });
++
++  it('rejects lowering capacity below current yes count; allows equal or higher', async () => {
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await rsvp(db, ev, 'B', 'b@example.com', 'yes');
++    await expect(db.query(`UPDATE events SET capacity = 1 WHERE id = $1`, [ev])).rejects.toThrow(
++      /capacity_below_attendees/
++    );
++    await db.query(`UPDATE events SET capacity = 2 WHERE id = $1`, [ev]);
++    await db.query(`UPDATE events SET capacity = 5 WHERE id = $1`, [ev]);
++  });
++
++  it('normalizes email so case variants hit the unique constraint', async () => {
++    await rsvp(db, ev, 'Test User 1', '  Test1@Example.COM ', 'yes');
++    const stored = await db.query<{ email: string }>(`SELECT email FROM rsvps`);
++    expect(stored.rows[0].email).toBe('test1@example.com');
++    await expect(rsvp(db, ev, 'Test User 1', 'TEST1@example.com', 'no')).rejects.toThrow(/duplicate key/);
++  });
++
++  it('rejects whitespace-only names and titles', async () => {
++    await expect(rsvp(db, ev, '   ', 'x@example.com', 'no')).rejects.toThrow(/rsvps_name_not_blank/);
++    await expect(
++      db.query(`INSERT INTO events (title, starts_at, location, capacity) VALUES ('  ', now(), 'X', 1)`)
++    ).rejects.toThrow(/events_title_not_blank/);
++  });
++
++  it('keeps the original constraints: capacity > 0 and status yes/no', async () => {
++    await expect(
++      db.query(`INSERT INTO events (title, starts_at, location, capacity) VALUES ('T', now(), 'X', 0)`)
++    ).rejects.toThrow(/check/);
++    await expect(rsvp(db, ev, 'A', 'a@example.com', 'maybe' as 'yes')).rejects.toThrow(/check/);
++  });
++
++  it('deleting an event cascades to its RSVPs', async () => {
++    await rsvp(db, ev, 'A', 'a@example.com', 'yes');
++    await db.query(`DELETE FROM events WHERE id = $1`, [ev]);
++    const left = await db.query(`SELECT 1 FROM rsvps`);
++    expect(left.rows).toHaveLength(0);
++  });
++});
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/tests/rsvp.test.ts app/tests/rsvp.test.ts
+--- orig/tests/rsvp.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ app/tests/rsvp.test.ts	2026-12-13 15:08:25.478528158 +0000
+@@ -0,0 +1,89 @@
++import { describe, it, expect } from 'vitest';
++import {
++  normalizeEmail,
++  findExistingRsvp,
++  wouldExceedCapacity,
++  rsvpErrorMessage,
++  EVENT_FULL_MESSAGE,
++  countYes,
++  isMalformedIdError,
++} from '@/lib/rsvp';
++import { validateEventForm } from '@/lib/eventValidation';
++import { isValidEmail } from '@/lib/validation';
++
++describe('normalizeEmail / findExistingRsvp', () => {
++  it('trims and lower-cases', () => {
++    expect(normalizeEmail('  Test1@Example.COM ')).toBe('test1@example.com');
++  });
++  it('finds an existing RSVP regardless of case', () => {
++    const rsvps = [{ email: 'test1@example.com' }];
++    expect(findExistingRsvp(rsvps, 'TEST1@example.com ')).toBe(rsvps[0]);
++  });
++});
++
++describe('wouldExceedCapacity (client pre-check)', () => {
++  const base = { yesCount: 2, capacity: 2 };
++  it('blocks a new yes when full', () => {
++    expect(wouldExceedCapacity({ ...base, existingStatus: null, newStatus: 'yes' })).toBe(true);
++  });
++  it('blocks no -> yes when full', () => {
++    expect(wouldExceedCapacity({ ...base, existingStatus: 'no', newStatus: 'yes' })).toBe(true);
++  });
++  it('allows yes -> yes (re-submit) and any no', () => {
++    expect(wouldExceedCapacity({ ...base, existingStatus: 'yes', newStatus: 'yes' })).toBe(false);
++    expect(wouldExceedCapacity({ ...base, existingStatus: null, newStatus: 'no' })).toBe(false);
++  });
++  it('allows a yes when a spot is free', () => {
++    expect(wouldExceedCapacity({ yesCount: 1, capacity: 2, existingStatus: null, newStatus: 'yes' })).toBe(false);
++  });
++  it('countYes counts only yes', () => {
++    expect(countYes([{ status: 'yes' }, { status: 'no' }, { status: 'yes' }])).toBe(2);
++  });
++});
++
++describe('rsvpErrorMessage', () => {
++  it('maps the database event_full error to the friendly message', () => {
++    expect(rsvpErrorMessage({ message: 'event_full: event x has reached its capacity of 2' })).toBe(
++      EVENT_FULL_MESSAGE
++    );
++  });
++  it('falls back to a generic message', () => {
++    expect(rsvpErrorMessage({ message: 'network' })).toMatch(/Could not save/);
++  });
++});
++
++describe('validateEventForm', () => {
++  const ok = { title: 'T', startsAt: '2026-12-20T14:00', location: 'Istanbul', capacity: '2' };
++  it('accepts valid input', () => {
++    expect(validateEventForm(ok)).toEqual({});
++  });
++  it.each([
++    ['empty title', { title: '' }, 'title'],
++    ['whitespace title', { title: '   ' }, 'title'],
++    ['whitespace location', { location: '  ' }, 'location'],
++    ['missing date', { startsAt: '' }, 'startsAt'],
++    ['invalid date', { startsAt: 'not-a-date' }, 'startsAt'],
++    ['negative capacity', { capacity: '-1' }, 'capacity'],
++    ['zero capacity', { capacity: '0' }, 'capacity'],
++    ['decimal capacity', { capacity: '2.5' }, 'capacity'],
++  ])('rejects %s', (_label, patch, field) => {
++    expect(validateEventForm({ ...ok, ...patch })).toHaveProperty(field);
++  });
++  it('rejects capacity below current yes count when editing', () => {
++    expect(validateEventForm({ ...ok, capacity: '1' }, 2).capacity).toMatch(/already going/);
++    expect(validateEventForm({ ...ok, capacity: '2' }, 2)).toEqual({});
++  });
++});
++
++describe('isValidEmail (generated)', () => {
++  it.each(['test1@example.com', ' a@b.co '])('accepts %s', (e) => expect(isValidEmail(e)).toBe(true));
++  it.each(['', 'abc', 'a@b', 'a b@c.com'])('rejects %s', (e) => expect(isValidEmail(e)).toBe(false));
++});
++
++describe('isMalformedIdError', () => {
++  it('detects PostgreSQL invalid uuid errors (22P02)', () => {
++    expect(isMalformedIdError({ code: '22P02' })).toBe(true);
++    expect(isMalformedIdError({ code: 'PGRST116' })).toBe(false);
++    expect(isMalformedIdError(null)).toBe(false);
++  });
++});
+diff -ruN -x node_modules -x dist -x .env -x README.md -x package-lock.json orig/vitest.config.ts app/vitest.config.ts
+--- orig/vitest.config.ts	1970-01-01 00:00:00.000000000 +0000
++++ app/vitest.config.ts	2026-12-13 15:00:35.084527934 +0000
+@@ -0,0 +1,13 @@
++import { defineConfig } from 'vitest/config';
++import { fileURLToPath, URL } from 'node:url';
++
++export default defineConfig({
++  resolve: {
++    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
++  },
++  test: {
++    include: ['tests/**/*.test.ts'],
++    environment: 'node',
++    testTimeout: 20000,
++  },
++});
