@@ -1,0 +1,106 @@
+{
+  "models": {
+    "EASY_MODEL": "ollama/llama3.2:1b",
+    "HARD_MODEL": "ollama/llama3.1:8b",
+    "FALLBACK_MODEL": "ollama/llama3.2:3b"
+  },
+  "reference_pricing": {
+    "ollama/llama3.2:1b": {
+      "ref": "gpt-4o-mini",
+      "input_cost_per_token": 1.5e-07,
+      "output_cost_per_token": 6e-07
+    },
+    "ollama/llama3.2:3b": {
+      "ref": "gpt-4o-mini",
+      "input_cost_per_token": 1.5e-07,
+      "output_cost_per_token": 6e-07
+    },
+    "ollama/llama3.1:8b": {
+      "ref": "gpt-4o",
+      "input_cost_per_token": 2.5e-06,
+      "output_cost_per_token": 1e-05
+    }
+  },
+  "litellm_version": "1.112.2",
+  "python": "3.12.10",
+  "cold_start_s": {
+    "ollama/llama3.2:1b": 5.25,
+    "ollama/llama3.1:8b": 3.13,
+    "ollama/llama3.2:3b": 11.28
+  },
+  "summary": {
+    "routed|easy|ollama/llama3.2:1b": {
+      "n": 10,
+      "latency_mean_s": 0.42,
+      "latency_p50_s": 0.44,
+      "latency_max_s": 0.47,
+      "tokens_in_mean": 49.3,
+      "tokens_out_mean": 2.1,
+      "local_cost_per_req_usd": 0.0,
+      "ref_model": "gpt-4o-mini",
+      "projected_cost_per_req_usd": 8.655e-06,
+      "quality_mean": 0.7
+    },
+    "routed|hard|ollama/llama3.1:8b": {
+      "n": 10,
+      "latency_mean_s": 52.79,
+      "latency_p50_s": 55.54,
+      "latency_max_s": 66.5,
+      "tokens_in_mean": 41.6,
+      "tokens_out_mean": 254.2,
+      "local_cost_per_req_usd": 0.0,
+      "ref_model": "gpt-4o",
+      "projected_cost_per_req_usd": 0.002646,
+      "quality_mean": 0.9
+    },
+    "baseline|easy|ollama/llama3.1:8b": {
+      "n": 10,
+      "latency_mean_s": 1.43,
+      "latency_p50_s": 1.21,
+      "latency_max_s": 3.28,
+      "tokens_in_mean": 34.3,
+      "tokens_out_mean": 2,
+      "local_cost_per_req_usd": 0.0,
+      "ref_model": "gpt-4o",
+      "projected_cost_per_req_usd": 0.00010575,
+      "quality_mean": 1.0
+    },
+    "cheap-on-hard|hard|ollama/llama3.2:1b": {
+      "n": 10,
+      "latency_mean_s": 14.43,
+      "latency_p50_s": 14.97,
+      "latency_max_s": 18.98,
+      "tokens_in_mean": 56.6,
+      "tokens_out_mean": 238.6,
+      "local_cost_per_req_usd": 0.0,
+      "ref_model": "gpt-4o-mini",
+      "projected_cost_per_req_usd": 0.00015165,
+      "quality_mean": 0.65
+    }
+  },
+  "fallback_demo": [
+    {
+      "case": "unknown primary model",
+      "primary": "ollama/this-model-does-not-exist",
+      "answered_by": "ollama/llama3.2:3b",
+      "fell_back": true,
+      "latency_s": 11.57,
+      "error": "ollama/this-model-does-not-exist: NotFoundError: litellm.NotFoundError: OllamaException - {\"error\":\"model 'this-model-does-not-exist' not found\"}",
+      "answer": "Positive"
+    },
+    {
+      "case": "primary timeout",
+      "primary": "ollama/llama3.1:8b",
+      "answered_by": "ollama/llama3.2:3b",
+      "fell_back": true,
+      "latency_s": 31.14,
+      "error": "ollama/llama3.1:8b: Timeout: litellm.Timeout: OllamaException: litellm.Timeout: Read timed out. Timeout passed=0.01, time taken=0.023 seconds",
+      "answer": "### Bug Explanation\n\nThe bug in this code is that it's trying to access an index that doesn't exist in the list. In Python, list indices start at 0, so the last valid index for the list `x` is 2 (inde"
+    },
+    {
+      "case": "total outage (primary and fallback fail)",
+      "result": "GatewayError after 2 attempts: ollama/llama3.2:3b: RuntimeError: simulated outage"
+    }
+  ],
+  "measured_at": "2026-12-06 00:13:32"
+}
