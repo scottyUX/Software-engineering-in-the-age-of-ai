@@ -1,0 +1,20 @@
+=== 1. Baseline Health & Seeded Events ===
+GET /api/health: 200 {'status': 'ok'}
+Seeded event count: 3
+
+=== 2. Bug Probe: Boolean capacity coercion ===
+POST /api/events (capacity=True): 201 {'id': 4, 'title': 'Bool Capacity Event', 'description': 'Testing bool coercion', 'date_time': '2026-12-20T18:00', 'location': 'Room 101', 'capacity': 1, 'created_at': '2026-12-10T16:29:53+00:00', 'yes_count': 0, 'no_count': 0, 'spots_remaining': 1, 'is_full': False}
+
+=== 3. Bug Probe: Date-only / compact ISO date_time accepted ===
+POST /api/events (date_time='20261220'): 201 {'id': 5, 'title': 'Compact Date Event', 'description': 'Missing time component', 'date_time': '20261220', 'location': 'Room 102', 'capacity': 5, 'created_at': '2026-12-10T16:29:53+00:00', 'yes_count': 0, 'no_count': 0, 'spots_remaining': 5, 'is_full': False}
+
+=== 4. Bug Probe: Malformed emails accepted ===
+POST RSVP (user@bad..domain.com): 200
+POST RSVP (user@.com): 422
+POST RSVP (..user@example.com): 200
+
+=== 5. Security/Privacy Probe: Full plaintext emails exposed publicly ===
+Publicly exposed attendee emails: ['sofia.reyes@example.com', 'liam.patel@example.com', 'maya.lin@example.com']
+
+=== 6. Import Side-Effect Probe: events.db created on import ===
+event-rsvp/events.db exists after import: True

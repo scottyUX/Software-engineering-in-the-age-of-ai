@@ -1,0 +1,16 @@
+=== 1. Import Side-Effect Probe ===
+event-rsvp/events.db exists after import: False
+
+=== 2. Fixed Probe: Boolean capacity coercion ===
+POST /api/events (capacity=True): 422 {'detail': 'Capacity must be a whole number.', 'errors': {'capacity': 'Capacity must be a whole number.'}}
+
+=== 3. Fixed Probe: Compact date_time rejected ===
+POST /api/events (date_time='20261220'): 422 {'detail': 'Please provide a valid date and time in YYYY-MM-DDTHH:MM format.', 'errors': {'date_time': 'Please provide a valid date and time in YYYY-MM-DDTHH:MM format.'}}
+
+=== 4. Fixed Probe: Malformed emails rejected ===
+POST RSVP (user@bad..domain.com): 422
+POST RSVP (user@.com): 422
+POST RSVP (..user@example.com): 422
+
+=== 5. Security/Privacy Probe: Public attendee emails masked ===
+Public attendee emails: ['s***s@example.com', 'l***l@example.com', 'm***n@example.com']

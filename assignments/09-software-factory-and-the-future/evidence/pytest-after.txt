@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.3, pytest-9.1.1, pluggy-1.7.0 -- /Users/zuhalcolak/.gemini/antigravity/scratch/venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/zuhalcolak/.gemini/antigravity/scratch/week9-event-rsvp/event-rsvp
+plugins: platformdirs-4.14.5, anyio-4.15.1
+collecting ... collected 13 items
+
+test_main.py::test_health_and_static_routes PASSED                       [  7%]
+test_main.py::test_demo_seeding_controlled_by_env PASSED                 [ 15%]
+test_main.py::test_event_crud_lifecycle PASSED                           [ 23%]
+test_main.py::test_event_not_found_endpoints PASSED                      [ 30%]
+test_main.py::test_reject_boolean_capacity PASSED                        [ 38%]
+test_main.py::test_reject_invalid_capacity_and_blank_fields PASSED       [ 46%]
+test_main.py::test_strict_datetime_validation PASSED                     [ 53%]
+test_main.py::test_malformed_email_validation PASSED                     [ 61%]
+test_main.py::test_capacity_enforcement_and_full_event_rules PASSED      [ 69%]
+test_main.py::test_cannot_lower_capacity_below_yes_count PASSED          [ 76%]
+test_main.py::test_public_event_detail_masks_attendee_emails PASSED      [ 84%]
+test_main.py::test_delete_rsvp_frees_capacity PASSED                     [ 92%]
+test_main.py::test_concurrent_rsvp_capacity_race PASSED                  [100%]
+
+============================== 13 passed in 0.27s ==============================
