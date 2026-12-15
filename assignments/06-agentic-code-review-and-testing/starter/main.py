@@ -9,14 +9,17 @@ Run:
 Test:
     pytest
 """
+
 import sqlite3
 from contextlib import closing
-from pathlib import Path
+from datetime import date, timedelta
+from pathlib import Path as FilePath
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path
 from pydantic import BaseModel
 
-DB_PATH = Path(__file__).parent / "habits.db"
+DB_PATH = FilePath(__file__).parent / "habits.db"
 
 app = FastAPI(title="Habit Tracker")
 
@@ -29,24 +32,29 @@ def get_db() -> sqlite3.Connection:
 
 def init_db() -> None:
     with closing(get_db()) as conn:
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS habits (
+        conn.execute("""CREATE TABLE IF NOT EXISTS habits (
                 id   INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL
-            )"""
-        )
-        conn.execute(
-            """CREATE TABLE IF NOT EXISTS checkins (
+            )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS checkins (
                 id       INTEGER PRIMARY KEY AUTOINCREMENT,
                 habit_id INTEGER NOT NULL,
                 day      TEXT NOT NULL,
                 FOREIGN KEY (habit_id) REFERENCES habits (id)
-            )"""
-        )
+            )""")
         conn.commit()
 
 
 init_db()
+
+
+def get_today() -> date:
+    """Server-local date; a separate function so tests can pin it."""
+    return date.today()
+
+
+# SQLite integers are 64-bit; a larger id would otherwise crash the query.
+HabitId = Annotated[int, Path(le=2**63 - 1)]
 
 
 class HabitIn(BaseModel):
@@ -78,9 +86,7 @@ def add_checkin(habit_id: int, checkin: CheckinIn):
         habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()
         if habit is None:
             raise HTTPException(status_code=404, detail="unknown habit")
-        conn.execute(
-            "INSERT INTO checkins (habit_id, day) VALUES (?, ?)", (habit_id, checkin.day)
-        )
+        conn.execute("INSERT INTO checkins (habit_id, day) VALUES (?, ?)", (habit_id, checkin.day))
         conn.commit()
     return {"habit_id": habit_id, "day": checkin.day}
 
@@ -92,3 +98,20 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: HabitId):
+    """Count consecutive checked-in days ending today; 0 if today has no check-in."""
+    with closing(get_db()) as conn:
+        habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute("SELECT day FROM checkins WHERE habit_id = ?", (habit_id,)).fetchall()
+    days = {r["day"] for r in rows}
+    streak = 0
+    current = get_today()
+    while current.isoformat() in days:
+        streak += 1
+        current -= timedelta(days=1)
+    return {"habit_id": habit_id, "streak": streak}
