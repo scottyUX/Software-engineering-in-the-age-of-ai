@@ -1,14 +1,4 @@
-"""Link Shortener — starter app for Week 5.
 
-A deliberately tiny FastAPI service you will make *agent-native*. Run it, read it,
-then use your coding agent (Antigravity by default) plus the tasks in docs/TASKS.md.
-
-Run:
-    pip install -r requirements.txt
-    uvicorn main:app --reload
-Test:
-    pytest
-"""
 import sqlite3
 import string
 from contextlib import closing
@@ -34,11 +24,23 @@ def init_db() -> None:
     with closing(get_db()) as conn:
         conn.execute(
             """CREATE TABLE IF NOT EXISTS links (
-                id   INTEGER PRIMARY KEY AUTOINCREMENT,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
                 code TEXT UNIQUE,
-                url  TEXT NOT NULL
+                url TEXT NOT NULL,
+                clicks INTEGER NOT NULL DEFAULT 0
             )"""
         )
+
+        columns = [
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(links)").fetchall()
+        ]
+
+        if "clicks" not in columns:
+            conn.execute(
+                "ALTER TABLE links ADD COLUMN clicks INTEGER NOT NULL DEFAULT 0"
+            )
+
         conn.commit()
 
 
@@ -46,7 +48,6 @@ init_db()
 
 
 def encode(n: int) -> str:
-    """Base62-encode a row id into a short code."""
     base = len(ALPHABET)
     if n == 0:
         return ALPHABET[0]
@@ -64,20 +65,50 @@ class ShortenRequest(BaseModel):
 @app.post("/shorten")
 def shorten(req: ShortenRequest):
     if not req.url.startswith(("http://", "https://")):
-        raise HTTPException(status_code=400, detail="url must start with http:// or https://")
+        raise HTTPException(
+            status_code=400,
+            detail="url must start with http:// or https://"
+        )
+
     with closing(get_db()) as conn:
-        cur = conn.execute("INSERT INTO links (url) VALUES (?)", (req.url,))
+        cur = conn.execute(
+            "INSERT INTO links (url) VALUES (?)", (req.url,)
+        )
         row_id = cur.lastrowid
         code = encode(row_id)
-        conn.execute("UPDATE links SET code = ? WHERE id = ?", (code, row_id))
+        conn.execute(
+            "UPDATE links SET code = ? WHERE id = ?", (code, row_id)
+        )
         conn.commit()
+
     return {"code": code, "short_url": f"/{code}"}
+
+
+@app.get("/stats/{code}")
+def stats(code: str):
+    with closing(get_db()) as conn:
+        row = conn.execute(
+            "SELECT url, clicks FROM links WHERE code = ?", (code,)
+        ).fetchone()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="unknown code")
+
+    return {"url": row["url"], "clicks": row["clicks"]}
 
 
 @app.get("/{code}")
 def redirect(code: str):
     with closing(get_db()) as conn:
-        row = conn.execute("SELECT url FROM links WHERE code = ?", (code,)).fetchone()
+        conn.execute(
+            "UPDATE links SET clicks = clicks + 1 WHERE code = ?", (code,)
+        )
+        row = conn.execute(
+            "SELECT url FROM links WHERE code = ?", (code,)
+        ).fetchone()
+        conn.commit()
+
     if row is None:
         raise HTTPException(status_code=404, detail="unknown code")
+
     return RedirectResponse(url=row["url"], status_code=307)
