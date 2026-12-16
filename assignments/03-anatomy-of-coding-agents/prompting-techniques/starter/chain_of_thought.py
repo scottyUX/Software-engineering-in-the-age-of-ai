@@ -18,7 +18,28 @@ POLICY = """Refund policy:
 """
 
 # TODO: Fill this in! Encourage step-by-step reasoning, ending with DECISION: YES/NO.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """
+You are a customer support refund eligibility assistant.
+
+Analyze the customer's order step by step using the refund policy.
+
+Check these three conditions:
+1. Was the purchase made within the last 30 days?
+2. Is the item unused and in its original condition?
+3. Is the item NOT a final-sale item?
+
+A refund is allowed only if all three conditions are satisfied.
+
+Reason carefully through each condition before making your decision.
+If any condition fails, the refund must be rejected.
+
+Your response must contain a short explanation of your reasoning.
+The FINAL line must be exactly one of:
+DECISION: YES
+DECISION: NO
+
+Never write anything after the final decision line.
+"""
 
 CASES = [
     ("Bought 10 days ago, unused, not final sale.", "YES"),

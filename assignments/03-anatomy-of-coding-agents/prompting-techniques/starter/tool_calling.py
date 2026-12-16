@@ -26,11 +26,11 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_order_status",
-            "description": "",  # TODO
+            "description": "Look up the current status of a customer's order using its order ID.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "order_id": {"type": "string", "description": ""},  # TODO
+                    "order_id": {"type": "string", "description": "The exact order ID provided by the customer."},
                 },
                 "required": ["order_id"],
             },
@@ -39,7 +39,14 @@ TOOLS = [
 ]
 
 # TODO: Fill this in! Tell the model to look up the order before answering.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """
+You are a customer support assistant.
+Whenever a customer asks about an order, you MUST call get_order_status.
+Extract the exact order ID from the customer's message.
+Pass that ID to the tool as order_id.
+Never guess the order status.
+Use the tool result to answer clearly and politely.
+"""
 
 
 def run() -> bool:

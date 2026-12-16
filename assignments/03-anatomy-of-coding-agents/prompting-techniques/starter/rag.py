@@ -22,11 +22,42 @@ def load_chunks() -> list[str]:
 
 # TODO: return the subset of chunks relevant to `question` (simple keyword overlap is fine).
 def YOUR_RETRIEVER(question: str, chunks: list[str]) -> list[str]:
-    return []
+    stop_words = {
+        "how", "long", "do", "i", "have", "to", "a", "the",
+        "is", "are", "your", "what", "whats", "can", "you",
+        "me", "my", "for", "in", "on", "of", "and", "it"
+    }
 
+    words = set(question.lower().replace("?", "").replace("'", "").split())
+    keywords = words - stop_words
+
+    scored = []
+    for chunk in chunks:
+        text = chunk.lower()
+        score = sum(
+            1 for word in keywords
+            if word in text or word.rstrip("s") in text
+        )
+        if score > 0:
+            scored.append((score, chunk))
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [chunk for score, chunk in scored[:3]]
 
 # TODO: Fill this in! Force the model to answer only from the provided context.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """
+You are a helpful customer support assistant.
+
+Answer the customer's question using ONLY the provided context.
+
+Rules:
+- Do not use outside knowledge.
+- Do not invent or assume information.
+- If the context contains the answer, respond clearly and politely.
+- If the answer is not explicitly available in the context, say:
+  "I don't know based on the available information."
+- Never guess or provide information that is not in the context.
+"""
 
 CASES = [
     ("How long do I have to return an item?", ["30 days"]),
