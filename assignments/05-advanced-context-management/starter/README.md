@@ -1,36 +1,72 @@
-# Starter — Data Explorer MCP Server
+# Data Explorer MCP Sunucusu
 
-A `FastMCP` server over the open, no-key **[mledoze/countries](https://github.com/mledoze/countries)**
-dataset (the data REST Countries was built on). `search_countries` is a worked example;
-you implement a second tool and harden both.
+Bu proje, açık kaynaklı mledoze/countries veri setini kullanan bir MCP sunucusudur. Ülke bilgilerini yapay zekâ araçlarına sunar.
 
-> REST Countries' free v3.1 API was retired in October 2026 and its replacement needs an
-> API key, so this starter fetches the dataset directly from GitHub instead. It is still
-> an HTTPS call with real failure modes (timeouts, HTTP errors) to handle.
+## Gereksinimler
 
-## Setup
-```bash
-pip install -r requirements.txt
-```
+- Python 3.10 veya üzeri
+- Node.js ve npm (MCP Inspector için)
 
-## Run (STDIO)
-```bash
-python server.py
-```
-This speaks MCP over STDIO. It prints nothing and waits for a client; that is normal.
-Register the command in an MCP client (Claude Desktop or an MCP-aware IDE), then invoke
-the tools from the client's chat.
+## Kurulum
 
-## Register in Claude Desktop (example)
-Add to your client's MCP config:
-```json
-{
-  "mcpServers": {
-    "data-explorer": { "command": "python", "args": ["/absolute/path/to/server.py"] }
-  }
-}
-```
+Starter klasöründe terminali açın ve çalıştırın:
 
-## Your job
-- Implement `get_country_details(name)` (currencies, languages, borders, flag URL).
-- Make both tools handle empty/invalid input, HTTP errors, timeouts, and no results.
+    python3 -m pip install -r requirements.txt
+
+## Sunucuyu çalıştırma
+
+    python3 server.py
+
+Sunucu STDIO bağlantısı üzerinden çalışır. Bir MCP istemcisi tarafından başlatılmalıdır.
+
+## MCP Inspector ile bağlantı
+
+MCP Inspector'ı başlatmak için:
+
+    npx -y @modelcontextprotocol/inspector
+
+Yeni bir sunucu eklerken şu ayarları kullanın:
+
+- Transport: STDIO
+- Command: Python çalıştırıcısının tam yolu
+- Arguments: server.py
+- Working directory: starter klasörünün tam yolu
+
+Bağlantı kurulduktan sonra Tools sekmesini açın.
+
+## Kullanılabilir araçlar
+
+### search_countries(query, limit=5)
+
+Ülkeleri yaygın veya resmi isimlerine göre arar.
+
+Döndürülen bilgiler:
+- Ülke adı
+- Başkent
+- Bölge
+- Alt bölge
+
+Limit 1 ile 50 arasında bir tam sayı olmalıdır.
+
+Turkey araması Türkiye sonucunu da destekler.
+
+### get_country_details(name)
+
+Ülkeyi yaygın adı, resmi adı veya üç harfli cca3 koduyla bulur.
+
+Döndürülen bilgiler:
+- Yaygın ve resmi ülke adı
+- Para birimleri ve sembolleri
+- Konuşulan diller
+- Sınır komşularının ülke kodları
+- Bayrak SVG bağlantısı
+
+Örnek: Turkey, Germany veya DEU.
+
+## Hata yönetimi
+
+İki araç da kullanıcı girdilerini doğrular. Boş veya geçersiz girdiler ve bulunamayan ülkeler için anlaşılır hata mesajları döndürür.
+
+Veri seti yüklenirken HTTP hataları, zaman aşımı, bağlantı sorunları ve geçersiz JSON/veri formatları ele alınır.
+
+Veri seti ilk istekte HTTPS üzerinden indirilir ve bellekte önbelleğe alınır.
