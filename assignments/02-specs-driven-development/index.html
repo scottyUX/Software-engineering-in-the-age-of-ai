@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple Quote of the Day application.">
+    <title>Quote of the Day</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="js/quotes.js" defer></script>
+    <script src="js/quote-logic.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Quote of the Day</h1>
+        <section class="quote-card" aria-labelledby="quote-text">
+            <blockquote id="quote-text">
+                Loading quote...
+            </blockquote>
+            <p id="quote-author"></p>
+
+            <div class="actions">
+                <button id="new-quote-btn" type="button">New Quote</button>
+                <button id="favorite-btn" type="button" aria-pressed="false">
+                    Add to Favorites
+                </button>
+            </div>
+        </section>
+
+        <section class="favorites-section" aria-labelledby="favorites-heading">
+            <h2 id="favorites-heading">My Favorite Quotes</h2>
+            <ul id="favorites-list"></ul>
+        </section>
+    </main>
+</body>
+</html>

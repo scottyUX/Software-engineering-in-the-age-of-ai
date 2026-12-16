@@ -1,0 +1,92 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+.container {
+    width: 90%;
+    max-width: 700px;
+    margin: 60px auto;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+.quote-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+blockquote {
+    font-size: 1.4rem;
+    line-height: 1.6;
+    margin: 0 0 15px;
+}
+
+#quote-author {
+    color: #666;
+    font-style: italic;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    background: #2457a6;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+button:hover {
+    background: #173e7a;
+}
+
+button:focus-visible {
+    outline: 3px solid #f0a500;
+    outline-offset: 3px;
+}
+
+.favorites-section {
+    margin-top: 40px;
+}
+
+#favorites-list {
+    padding: 0;
+    list-style: none;
+}
+
+#favorites-list li {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+@media (max-width: 500px) {
+    .container {
+        margin: 30px auto;
+    }
+
+    .quote-card {
+        padding: 20px;
+    }
+}
