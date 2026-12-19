@@ -102,12 +102,26 @@ gh auth login
 
 Follow the prompts and make sure `gh auth status` confirms you are logged in.
 
-### Clone the course repo
+### Fork and clone the course repo
+
+For this exercise, everyone works from a personal fork. Open the
+[course repository](https://github.com/scottyUX/Software-engineering-in-the-age-of-ai)
+and click **Fork**. Use your own account and keep the repository name unchanged.
+If you already have that fork, use it again.
+
+Run these commands in Bash. The first line gets the username you signed in
+with, so the clone URL points to your copy.
 
 ```bash
-git clone https://github.com/scottyUX/AI-Augmented-Software-Engineering.git
-cd AI-Augmented-Software-Engineering
+github_user=$(gh api user --jq .login)
+git clone "https://github.com/${github_user}/Software-engineering-in-the-age-of-ai.git"
+cd Software-engineering-in-the-age-of-ai
+git remote add upstream https://github.com/scottyUX/Software-engineering-in-the-age-of-ai.git
+git remote -v
 ```
+
+Check that `origin` points to your fork and `upstream` points to
+`scottyUX`. You will push to `origin` and ask the course repo to review the change.
 
 ### What to improve
 
@@ -143,13 +157,17 @@ git commit -m "Clarify assignment requirements for better student understanding
 - Fixed typo in code snippet"
 ```
 
-Push your branch and open a PR:
+Push your branch and open a PR against the course repository. Replace the
+example title and body with what you changed and why it helps.
 
 ```bash
+github_user=$(gh api user --jq .login)
 git push -u origin improve-assignment-clarity
-gh pr create \
-  --title "Improve clarity in Assignment 2" \
-  --body "Explains what I improved and why it helps future students."
+gh pr create --repo scottyUX/Software-engineering-in-the-age-of-ai \
+  --base main \
+  --head "${github_user}:improve-assignment-clarity" \
+  --title "Clarify where to save the Week 2 spec" \
+  --body "Adds a sample file path so students can find the spec during review."
 ```
 
 After you submit, the instructor will review the PR. If it is useful and correct,
